@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pilot/core/firebase/crashlytics_bootstrap.dart';
 import 'package:pilot/core/router/app_router.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/theme/theme_mode_controller.dart';
@@ -7,6 +8,7 @@ import 'package:pilot/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await bootstrapCrashlytics();
   runApp(const ProviderScope(child: PrilaPilotApp()));
 }
 

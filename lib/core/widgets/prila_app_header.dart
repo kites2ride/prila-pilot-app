@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
+import 'package:pilot/core/widgets/prila_brand.dart';
+import 'package:pilot/core/widgets/prila_pilot_badge.dart';
 
 class PrilaAppHeader extends StatelessWidget {
   const PrilaAppHeader({
@@ -23,17 +25,9 @@ class PrilaAppHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            ShaderMask(
-              shaderCallback: (bounds) => colors.brandGradient.createShader(bounds),
-              child: Text(
-                'prila',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                    ),
-              ),
-            ),
+            const PrilaWordmark(height: 28),
+            const SizedBox(width: 8),
+            const PrilaPilotBadge(height: 20),
             const Spacer(),
             if (onBell != null)
               IconButton(

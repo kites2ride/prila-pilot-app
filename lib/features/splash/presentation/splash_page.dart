@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pilot/core/config/bootstrap_provider.dart';
-import 'package:pilot/core/theme/prila_theme.dart';
+import 'package:pilot/core/theme/prila_colors.dart';
+import 'package:pilot/core/widgets/prila_brand.dart';
+import 'package:pilot/core/widgets/prila_pilot_badge.dart';
 import 'package:pilot/features/analytics/data/analytics_repository.dart';
 import 'package:pilot/features/auth/data/auth_repository.dart';
 
@@ -32,16 +35,23 @@ class _SplashPageState extends ConsumerState<SplashPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.prilaColors;
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'prila',
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                foreground: Paint()
-                  ..shader = colors.brandGradient.createShader(const Rect.fromLTWH(0, 0, 200, 60)),
-              ),
+    // Splash always uses the dark brand canvas (matches launcher icon and
+    // native launch screen), regardless of the app theme.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: PrilaColors.dark.background,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const PrilaMark(size: 120),
+              const SizedBox(height: 28),
+              const PrilaWordmark(height: 44, onDark: true),
+              const SizedBox(height: 14),
+              const PrilaPilotBadge(height: 30),
+            ],
+          ),
         ),
       ),
     );
