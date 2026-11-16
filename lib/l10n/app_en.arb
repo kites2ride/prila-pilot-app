@@ -86,5 +86,105 @@
   "amountInr": "Amount (₹)",
   "upiId": "UPI ID",
   "payoutHistory": "Payout history",
-  "payoutRequested": "Payout requested"
+  "payoutRequested": "Payout requested",
+  "outsideServiceAreaTitle": "Outside service area",
+  "@outsideServiceAreaTitle": {
+    "description": "Dialog title when a pilot tries to go online outside the zones. Body text comes from the server."
+  },
+  "locationNeededToGoOnline": "Turn on location to go online",
+  "okGotIt": "OK",
+  "goToPickup": "Go to pickup",
+  "askRiderOtp": "Ask rider for OTP",
+  "dropRider": "Drop the rider",
+  "navigate": "Navigate",
+  "distanceToPickup": "{distance} to pickup",
+  "@distanceToPickup": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "tripDistance": "Trip {distance}",
+  "@tripDistance": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "collectCash": "Collect {amount} cash",
+  "@collectCash": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "cash": "Cash",
+  "mapLoadFailed": "Map didn't load. Check internet and try again.",
+  "mapsAppMissing": "Couldn't open maps. Install Google Maps and try again.",
+  "showWholeRoute": "Show whole route",
+  "kycRejectedBody": "Your documents were rejected by the Prila admin.",
+  "kycRejectReason": "Reason: {reason}",
+  "@kycRejectReason": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "kycContactAdminHint": "Please contact admin.",
+  "contactAdmin": "Contact admin",
+  "reuploadDocuments": "Re-upload documents",
+  "kycSentOn": "Sent on {date}",
+  "@kycSentOn": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "uploadAgain": "Please upload again",
+  "docUploaded": "Uploaded",
+  "docRequired": "Required",
+  "docOptional": "Optional",
+  "uploadFailed": "Upload failed. Check internet and try again.",
+  "kycPendingMessage": "Your documents are under review. You can go online after Prila approves them.",
+  "kycIncompleteMessage": "Complete your documents to go online.",
+  "kycDocsMissing": "Please upload all required documents.",
+  "vehicleNumberHint": "As on RC, e.g. TS03AB1234",
+  "checkAgain": "Check again",
+  "vehicleBike": "Bike",
+  "vehicleAuto": "Auto",
+  "vehicleParcel": "Parcel",
+  "vehicleLogistics": "Logistics",
+  "cancelRide": "Cancel ride",
+  "cancelRideTitle": "Why are you cancelling?",
+  "reasonVehicleProblem": "Vehicle problem",
+  "reasonPickupTooFar": "Pickup is too far",
+  "reasonRiderNotReachable": "Rider not reachable",
+  "reasonPersonalEmergency": "Personal emergency",
+  "reasonSenderRefused": "Sender refused to pay",
+  "reasonOther": "Other",
+  "reasonOtherHint": "Tell us the reason",
+  "keepRide": "Keep ride",
+  "rideCancelledReassign": "Ride cancelled. We are finding the rider another pilot.",
+  "parcelCancelled": "Parcel request cancelled",
+  "tripStartedNoCancel": "The trip has started. Call Prila support to cancel it.",
+  "collectFromSender": "Collect {amount} cash from the sender before you start",
+  "@collectFromSender": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "iCollectedAmount": "I collected {amount}",
+  "@iCollectedAmount": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "collectFromReceiver": "Collect {amount} cash from the receiver",
+  "@collectFromReceiver": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "paidAtPickup": "Paid at pickup",
+  "receiverDidntPay": "Receiver didn't pay",
+  "receiverDidntPayConfirm": "Complete the delivery without cash? Prila will follow up with the sender.",
+  "completeWithoutCash": "Complete without cash",
+  "completeDelivery": "Complete delivery",
+  "callSender": "Call sender",
+  "callFailed": "Couldn't start the call. Try again."
 }

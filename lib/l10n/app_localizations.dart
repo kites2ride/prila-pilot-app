@@ -559,6 +559,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payout requested'**
   String get payoutRequested;
+
+  /// Dialog title when a pilot tries to go online outside the zones. Body text comes from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside service area'**
+  String get outsideServiceAreaTitle;
+
+  /// No description provided for @locationNeededToGoOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to go online'**
+  String get locationNeededToGoOnline;
+
+  /// No description provided for @okGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okGotIt;
+
+  /// No description provided for @goToPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to pickup'**
+  String get goToPickup;
+
+  /// No description provided for @askRiderOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask rider for OTP'**
+  String get askRiderOtp;
+
+  /// No description provided for @dropRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the rider'**
+  String get dropRider;
+
+  /// No description provided for @navigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get navigate;
+
+  /// No description provided for @distanceToPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} to pickup'**
+  String distanceToPickup(String distance);
+
+  /// No description provided for @tripDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip {distance}'**
+  String tripDistance(String distance);
+
+  /// No description provided for @collectCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} cash'**
+  String collectCash(String amount);
+
+  /// No description provided for @cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get cash;
+
+  /// No description provided for @mapLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Map didn\'t load. Check internet and try again.'**
+  String get mapLoadFailed;
+
+  /// No description provided for @mapsAppMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open maps. Install Google Maps and try again.'**
+  String get mapsAppMissing;
+
+  /// No description provided for @showWholeRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show whole route'**
+  String get showWholeRoute;
+
+  /// No description provided for @kycRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents were rejected by the Prila admin.'**
+  String get kycRejectedBody;
+
+  /// No description provided for @kycRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String kycRejectReason(String reason);
+
+  /// No description provided for @kycContactAdminHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please contact admin.'**
+  String get kycContactAdminHint;
+
+  /// No description provided for @contactAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact admin'**
+  String get contactAdmin;
+
+  /// No description provided for @reuploadDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-upload documents'**
+  String get reuploadDocuments;
+
+  /// No description provided for @kycSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent on {date}'**
+  String kycSentOn(String date);
+
+  /// No description provided for @uploadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload again'**
+  String get uploadAgain;
+
+  /// No description provided for @docUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get docUploaded;
+
+  /// No description provided for @docRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get docRequired;
+
+  /// No description provided for @docOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get docOptional;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Check internet and try again.'**
+  String get uploadFailed;
+
+  /// No description provided for @kycPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are under review. You can go online after Prila approves them.'**
+  String get kycPendingMessage;
+
+  /// No description provided for @kycIncompleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your documents to go online.'**
+  String get kycIncompleteMessage;
+
+  /// No description provided for @kycDocsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload all required documents.'**
+  String get kycDocsMissing;
+
+  /// No description provided for @vehicleNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As on RC, e.g. TS03AB1234'**
+  String get vehicleNumberHint;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
+
+  /// No description provided for @vehicleBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get vehicleBike;
+
+  /// No description provided for @vehicleAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get vehicleAuto;
+
+  /// No description provided for @vehicleParcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel'**
+  String get vehicleParcel;
+
+  /// No description provided for @vehicleLogistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Logistics'**
+  String get vehicleLogistics;
+
+  /// No description provided for @cancelRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
+  String get cancelRide;
+
+  /// No description provided for @cancelRideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you cancelling?'**
+  String get cancelRideTitle;
+
+  /// No description provided for @reasonVehicleProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle problem'**
+  String get reasonVehicleProblem;
+
+  /// No description provided for @reasonPickupTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup is too far'**
+  String get reasonPickupTooFar;
+
+  /// No description provided for @reasonRiderNotReachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider not reachable'**
+  String get reasonRiderNotReachable;
+
+  /// No description provided for @reasonPersonalEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal emergency'**
+  String get reasonPersonalEmergency;
+
+  /// No description provided for @reasonSenderRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender refused to pay'**
+  String get reasonSenderRefused;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reasonOther;
+
+  /// No description provided for @reasonOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us the reason'**
+  String get reasonOtherHint;
+
+  /// No description provided for @keepRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep ride'**
+  String get keepRide;
+
+  /// No description provided for @rideCancelledReassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride cancelled. We are finding the rider another pilot.'**
+  String get rideCancelledReassign;
+
+  /// No description provided for @parcelCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel request cancelled'**
+  String get parcelCancelled;
+
+  /// No description provided for @tripStartedNoCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip has started. Call Prila support to cancel it.'**
+  String get tripStartedNoCancel;
+
+  /// No description provided for @collectFromSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} cash from the sender before you start'**
+  String collectFromSender(String amount);
+
+  /// No description provided for @iCollectedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'I collected {amount}'**
+  String iCollectedAmount(String amount);
+
+  /// No description provided for @collectFromReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} cash from the receiver'**
+  String collectFromReceiver(String amount);
+
+  /// No description provided for @paidAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at pickup'**
+  String get paidAtPickup;
+
+  /// No description provided for @receiverDidntPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver didn\'t pay'**
+  String get receiverDidntPay;
+
+  /// No description provided for @receiverDidntPayConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the delivery without cash? Prila will follow up with the sender.'**
+  String get receiverDidntPayConfirm;
+
+  /// No description provided for @completeWithoutCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete without cash'**
+  String get completeWithoutCash;
+
+  /// No description provided for @completeDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete delivery'**
+  String get completeDelivery;
+
+  /// No description provided for @callSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Call sender'**
+  String get callSender;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the call. Try again.'**
+  String get callFailed;
 }
 
 class _AppLocalizationsDelegate

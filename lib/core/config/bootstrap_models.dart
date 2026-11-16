@@ -13,6 +13,7 @@ class BootstrapConfig {
     required this.cityName,
     required this.acceptTimeoutSec,
     this.supportPhone,
+    this.kycDocuments = const {},
   });
 
   final int version;
@@ -28,6 +29,15 @@ class BootstrapConfig {
   final String? cityName;
   final int acceptTimeoutSec;
   final String? supportPhone;
+
+  /// Server-driven KYC document list per vehicle type (admin → App config).
+  final Map<String, List<KycDocDef>> kycDocuments;
+
+  /// Documents for [vehicleType]; falls back to the standard five if the server sent none.
+  List<KycDocDef> kycDocsFor(String vehicleType) {
+    final list = kycDocuments[vehicleType];
+    return (list == null || list.isEmpty) ? KycDocDef.fallback : list;
+  }
 
   factory BootstrapConfig.safeDefaults() => const BootstrapConfig(
         version: 0,
@@ -63,6 +73,17 @@ class BootstrapConfig {
     );
     final matching = (json['matchingHints'] as Map?)?.cast<String, dynamic>() ?? {};
     final support = (json['support'] as Map?)?.cast<String, dynamic>() ?? {};
+    final kycRaw = (json['kycDocuments'] as Map?) ?? const {};
+    final kycDocuments = <String, List<KycDocDef>>{
+      for (final e in kycRaw.entries)
+        if (e.value is List)
+          e.key.toString(): (e.value as List)
+              .whereType<Map>()
+              .map((d) => KycDocDef.fromJson(d.cast<String, dynamic>()))
+              .where((d) => d.id.isNotEmpty)
+              .toList(),
+    };
+    final phone = (support['phone'] as String?)?.trim();
     return BootstrapConfig(
       version: (json['version'] as num?)?.toInt() ?? 0,
       maintenanceEnabled: maintenance['enabled'] == true,
@@ -79,7 +100,8 @@ class BootstrapConfig {
           .toList(),
       cityName: city?['name'] as String?,
       acceptTimeoutSec: (matching['acceptTimeoutSec'] as num?)?.toInt() ?? 15,
-      supportPhone: support['phone'] as String?,
+      supportPhone: (phone == null || phone.isEmpty) ? null : phone,
+      kycDocuments: kycDocuments,
     );
   }
 
@@ -100,6 +122,9 @@ class BootstrapConfig {
         },
         'matchingHints': {'acceptTimeoutSec': acceptTimeoutSec},
         'support': {'phone': supportPhone},
+        'kycDocuments': {
+          for (final e in kycDocuments.entries) e.key: e.value.map((d) => d.toJson()).toList(),
+        },
       };
 }
 
@@ -129,4 +154,28 @@ class ServiceTile {
         'order': order,
         'iconUrl': iconUrl,
       };
+}
+
+class KycDocDef {
+  const KycDocDef({required this.id, required this.label, this.required = true});
+
+  final String id;
+  final String label;
+  final bool required;
+
+  static const fallback = [
+    KycDocDef(id: 'dl', label: 'Driving Licence'),
+    KycDocDef(id: 'rc', label: 'RC'),
+    KycDocDef(id: 'id', label: 'Government ID'),
+    KycDocDef(id: 'selfie', label: 'Selfie'),
+    KycDocDef(id: 'bank', label: 'Bank / UPI'),
+  ];
+
+  factory KycDocDef.fromJson(Map<String, dynamic> json) => KycDocDef(
+        id: json['id']?.toString() ?? '',
+        label: json['label']?.toString() ?? json['id']?.toString() ?? '',
+        required: json['required'] != false,
+      );
+
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'required': required};
 }

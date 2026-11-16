@@ -245,4 +245,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payoutRequested => 'Payout requested';
+
+  @override
+  String get outsideServiceAreaTitle => 'Outside service area';
+
+  @override
+  String get locationNeededToGoOnline => 'Turn on location to go online';
+
+  @override
+  String get okGotIt => 'OK';
+
+  @override
+  String get goToPickup => 'Go to pickup';
+
+  @override
+  String get askRiderOtp => 'Ask rider for OTP';
+
+  @override
+  String get dropRider => 'Drop the rider';
+
+  @override
+  String get navigate => 'Navigate';
+
+  @override
+  String distanceToPickup(String distance) {
+    return '$distance to pickup';
+  }
+
+  @override
+  String tripDistance(String distance) {
+    return 'Trip $distance';
+  }
+
+  @override
+  String collectCash(String amount) {
+    return 'Collect $amount cash';
+  }
+
+  @override
+  String get cash => 'Cash';
+
+  @override
+  String get mapLoadFailed => 'Map didn\'t load. Check internet and try again.';
+
+  @override
+  String get mapsAppMissing =>
+      'Couldn\'t open maps. Install Google Maps and try again.';
+
+  @override
+  String get showWholeRoute => 'Show whole route';
+
+  @override
+  String get kycRejectedBody =>
+      'Your documents were rejected by the Prila admin.';
+
+  @override
+  String kycRejectReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get kycContactAdminHint => 'Please contact admin.';
+
+  @override
+  String get contactAdmin => 'Contact admin';
+
+  @override
+  String get reuploadDocuments => 'Re-upload documents';
+
+  @override
+  String kycSentOn(String date) {
+    return 'Sent on $date';
+  }
+
+  @override
+  String get uploadAgain => 'Please upload again';
+
+  @override
+  String get docUploaded => 'Uploaded';
+
+  @override
+  String get docRequired => 'Required';
+
+  @override
+  String get docOptional => 'Optional';
+
+  @override
+  String get uploadFailed => 'Upload failed. Check internet and try again.';
+
+  @override
+  String get kycPendingMessage =>
+      'Your documents are under review. You can go online after Prila approves them.';
+
+  @override
+  String get kycIncompleteMessage => 'Complete your documents to go online.';
+
+  @override
+  String get kycDocsMissing => 'Please upload all required documents.';
+
+  @override
+  String get vehicleNumberHint => 'As on RC, e.g. TS03AB1234';
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
+  String get vehicleBike => 'Bike';
+
+  @override
+  String get vehicleAuto => 'Auto';
+
+  @override
+  String get vehicleParcel => 'Parcel';
+
+  @override
+  String get vehicleLogistics => 'Logistics';
+
+  @override
+  String get cancelRide => 'Cancel ride';
+
+  @override
+  String get cancelRideTitle => 'Why are you cancelling?';
+
+  @override
+  String get reasonVehicleProblem => 'Vehicle problem';
+
+  @override
+  String get reasonPickupTooFar => 'Pickup is too far';
+
+  @override
+  String get reasonRiderNotReachable => 'Rider not reachable';
+
+  @override
+  String get reasonPersonalEmergency => 'Personal emergency';
+
+  @override
+  String get reasonSenderRefused => 'Sender refused to pay';
+
+  @override
+  String get reasonOther => 'Other';
+
+  @override
+  String get reasonOtherHint => 'Tell us the reason';
+
+  @override
+  String get keepRide => 'Keep ride';
+
+  @override
+  String get rideCancelledReassign =>
+      'Ride cancelled. We are finding the rider another pilot.';
+
+  @override
+  String get parcelCancelled => 'Parcel request cancelled';
+
+  @override
+  String get tripStartedNoCancel =>
+      'The trip has started. Call Prila support to cancel it.';
+
+  @override
+  String collectFromSender(String amount) {
+    return 'Collect $amount cash from the sender before you start';
+  }
+
+  @override
+  String iCollectedAmount(String amount) {
+    return 'I collected $amount';
+  }
+
+  @override
+  String collectFromReceiver(String amount) {
+    return 'Collect $amount cash from the receiver';
+  }
+
+  @override
+  String get paidAtPickup => 'Paid at pickup';
+
+  @override
+  String get receiverDidntPay => 'Receiver didn\'t pay';
+
+  @override
+  String get receiverDidntPayConfirm =>
+      'Complete the delivery without cash? Prila will follow up with the sender.';
+
+  @override
+  String get completeWithoutCash => 'Complete without cash';
+
+  @override
+  String get completeDelivery => 'Complete delivery';
+
+  @override
+  String get callSender => 'Call sender';
+
+  @override
+  String get callFailed => 'Couldn\'t start the call. Try again.';
 }

@@ -9,6 +9,9 @@ import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/theme/theme_mode_controller.dart';
 import 'package:pilot/core/widgets/fare_chip.dart';
+import 'package:pilot/core/maps/geo.dart';
+import 'package:pilot/features/rides/data/navigation_launcher.dart';
+import 'package:pilot/features/rides/domain/trip_view.dart';
 import 'package:pilot/core/widgets/location_pair_tile.dart';
 import 'package:pilot/core/widgets/prila_bottom_nav.dart';
 import 'package:pilot/core/widgets/prila_card.dart';
@@ -16,6 +19,7 @@ import 'package:pilot/core/widgets/prila_gradient_button.dart';
 import 'package:pilot/core/widgets/settings_tile.dart';
 import 'package:pilot/core/widgets/stat_tile.dart';
 import 'package:pilot/features/auth/data/auth_repository.dart';
+import 'package:pilot/features/kyc/data/kyc_repository.dart';
 import 'package:pilot/features/location/location_update_strategy.dart';
 import 'package:pilot/features/money/data/money_repository.dart';
 import 'package:pilot/features/money/presentation/earnings_tab.dart';
@@ -67,21 +71,50 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
     super.dispose();
   }
 
-  Future<(double, double)> _coords() async {
+  /// Real GPS fix or null. Never a made-up fallback: the server checks this point
+  /// against the service zones before letting the pilot go online.
+  Future<(double, double)?> _coords() async {
     try {
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
       );
       return (pos.latitude, pos.longitude);
     } catch (_) {
-      return (17.9689, 79.5941);
+      return null;
     }
+  }
+
+  Future<void> _showOutsideArea(String message) async {
+    final l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.wrong_location_outlined),
+        title: Text(l10n.outsideServiceAreaTitle),
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.okGotIt)),
+        ],
+      ),
+    );
   }
 
   Future<void> _setOnline(bool online) async {
     setState(() => _toggling = true);
     try {
-      final (lat, lng) = await _coords();
+      final coords = await _coords();
+      if (online && coords == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).locationNeededToGoOnline)),
+        );
+        return;
+      }
+      // Going offline: the server ignores the location, any valid point satisfies the schema.
+      final (lat, lng) = coords ?? (0.0, 0.0);
       await ref.read(pilotRideRepositoryProvider).setOnline(online: online, lat: lat, lng: lng);
       ref.read(pilotOnlineProvider.notifier).state = online;
       if (online) {
@@ -94,6 +127,23 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
       }
     } catch (e) {
       if (!mounted) return;
+      if (e is AppFailure && e.code == 'OUT_OF_SERVICE_AREA') {
+        await _showOutsideArea(e.message);
+        return;
+      }
+      if (e is AppFailure && e.code == 'KYC_NOT_APPROVED') {
+        final l10n = AppLocalizations.of(context);
+        String? status;
+        try {
+          status = (await ref.read(kycRepositoryProvider).fetchStatus()).status;
+        } catch (_) {}
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(status == 'pending' ? l10n.kycPendingMessage : l10n.kycIncompleteMessage)),
+        );
+        context.go(status == 'not_started' ? '/kyc' : '/kyc-review');
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e is AppFailure ? e.message : e.toString())),
       );
@@ -209,7 +259,13 @@ class _RequestTab extends ConsumerWidget {
                     drop: (ride['drop'] as Map?)?['name']?.toString() ?? l10n.drop,
                   ),
                   const SizedBox(height: 12),
-                  FareChip(amountPaise: (ride['fareTotalPaise'] as num?)?.toInt() ?? 0),
+                  Row(
+                    children: [
+                      FareChip(amountPaise: (ride['fareTotalPaise'] as num?)?.toInt() ?? 0),
+                      const SizedBox(width: 12),
+                      Expanded(child: _OfferDistances(ride: ride)),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -350,6 +406,32 @@ class PilotAccountPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// "1.2 km to pickup · Trip 4.3 km" — worked out on the phone, no API call.
+class _OfferDistances extends ConsumerWidget {
+  const _OfferDistances({required this.ride});
+  final Map<String, dynamic> ride;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final me = ref.watch(pilotPositionProvider).valueOrNull;
+    final pickup = placeLatLng(ride['pickup']);
+    final parts = <String>[
+      if (me != null && pickup != null) l10n.distanceToPickup(formatDistance(Geo.distanceM(me, pickup))),
+      if (ride['distanceM'] is num) l10n.tripDistance(formatDistance((ride['distanceM'] as num).toDouble())),
+    ];
+    if (parts.isEmpty) return const SizedBox.shrink();
+    return Text(
+      parts.join('  ·  '),
+      maxLines: 2,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: .7),
+          ),
     );
   }
 }

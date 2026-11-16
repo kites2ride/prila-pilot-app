@@ -71,7 +71,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final store = ref.read(secureStoreProvider);
       final perms = await store.read(SecureStore.permissionsDoneKey);
       final authed = await ref.read(authRepositoryProvider).hasSession();
-      final kyc = await store.read(KycRepository.statusKey) ?? 'not_started';
+      // Last status from GET /pilot/kyc (refreshed on splash, KYC screens and go-online errors).
+      final kyc = await ref.read(kycRepositoryProvider).cachedStatus();
 
       if (perms != '1' && loc != '/permissions') return '/permissions';
       if (perms == '1' && !authed && loc != '/login' && loc != '/otp') return '/login';

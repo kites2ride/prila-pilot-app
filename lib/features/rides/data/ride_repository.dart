@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/network/api_client.dart';
 
 final pilotRideRepositoryProvider = Provider<PilotRideRepository>(
@@ -89,11 +90,15 @@ class PilotRideRepository {
     }
   }
 
-  Future<Map<String, dynamic>> start(String id, String otp) async {
+  Future<Map<String, dynamic>> start(String id, String otp, {bool? cashCollected}) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/pilot/rides/$id/start',
-        data: {'otp': otp},
+        data: {
+          'otp': otp,
+          'idempotencyKey': 'start-$id',
+          'cashCollected': ?cashCollected,
+        },
       );
       return res.data ?? {};
     } catch (e) {
@@ -101,11 +106,19 @@ class PilotRideRepository {
     }
   }
 
-  Future<Map<String, dynamic>> complete(String id, {required bool collectedCash}) async {
+  Future<Map<String, dynamic>> complete(
+    String id, {
+    required bool collectedCash,
+    String? notCollectedReason,
+  }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/pilot/rides/$id/complete',
-        data: {'collectedCash': collectedCash},
+        data: {
+          'idempotencyKey': 'complete-$id',
+          'collectedCash': collectedCash,
+          'notCollectedReason': ?notCollectedReason,
+        },
       );
       return res.data ?? {};
     } catch (e) {
@@ -113,13 +126,30 @@ class PilotRideRepository {
     }
   }
 
-  Future<Map<String, dynamic>> cancel(String id, String reasonCode) async {
+  /// Before the trip starts. The server re-searches another pilot for the rider
+  /// (except sender_refused_payment, which ends a parcel request).
+  Future<Map<String, dynamic>> cancel(String id, String reasonCode, {String? reasonText}) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/pilot/rides/$id/cancel',
-        data: {'reasonCode': reasonCode},
+        data: {
+          'reasonCode': reasonCode,
+          if (reasonText != null && reasonText.trim().isNotEmpty) 'reasonText': reasonText.trim(),
+        },
       );
       return res.data ?? {};
+    } catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  /// Parcel sender's phone (assigned pilot, active parcel only).
+  Future<String> senderPhone(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/pilot/rides/$id/sender-contact');
+      final phone = res.data?['phone'] as String?;
+      if (phone == null || phone.isEmpty) throw const ServerFailure('Sender number not available');
+      return phone;
     } catch (e) {
       throw mapDioError(e);
     }

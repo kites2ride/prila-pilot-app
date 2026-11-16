@@ -8,6 +8,7 @@ import 'package:pilot/core/widgets/prila_brand.dart';
 import 'package:pilot/core/widgets/prila_pilot_badge.dart';
 import 'package:pilot/features/analytics/data/analytics_repository.dart';
 import 'package:pilot/features/auth/data/auth_repository.dart';
+import 'package:pilot/features/kyc/data/kyc_repository.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -29,6 +30,14 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
     final authed = await ref.read(authRepositoryProvider).hasSession();
+    if (authed) {
+      // KYC state lives on the server; refresh the cached word the router uses.
+      try {
+        await ref.read(kycRepositoryProvider).fetchStatus();
+      } catch (_) {
+        // Offline: the router falls back to the last known status.
+      }
+    }
     if (!mounted) return;
     context.go(authed ? '/home' : '/permissions');
   }
