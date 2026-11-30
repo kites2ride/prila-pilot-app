@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:pilot/core/storage/secure_store.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 class PermissionsPage extends ConsumerWidget {
@@ -35,7 +35,7 @@ class PermissionsPage extends ConsumerWidget {
               const SizedBox(height: 12),
               Text(l10n.permissionsBody),
               const Spacer(),
-              PrilaGradientButton(label: l10n.allowPermissions, onPressed: () => _allow(ref, context)),
+              PrilaPrimaryButton(label: l10n.allowPermissions, onPressed: () => _allow(ref, context)),
               const SizedBox(height: 12),
               TextButton(onPressed: () => _skip(ref, context), child: Text(l10n.skipForNow)),
             ],

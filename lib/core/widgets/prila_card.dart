@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 
+/// Flat card: white surface, 1px border, 16px radius, no shadow.
 class PrilaCard extends StatelessWidget {
   const PrilaCard({super.key, required this.child, this.padding, this.onTap});
 
@@ -11,23 +12,17 @@ class PrilaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.prilaColors;
+    final radius = BorderRadius.circular(16);
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: radius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-          child: Ink(
+        borderRadius: radius,
+        child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: radius,
             border: Border.all(color: colors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
           ),
           child: Padding(
             padding: padding ?? const EdgeInsets.all(16),

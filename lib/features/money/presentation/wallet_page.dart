@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
 import 'package:pilot/core/widgets/prila_card.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/money/data/money_repository.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
@@ -102,8 +103,16 @@ class _WalletPageState extends ConsumerState<WalletPage> {
               Text(l10n.requestPayout, style: Theme.of(context).textTheme.titleMedium),
               TextField(controller: _amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.amountInr)),
               TextField(controller: _upi, decoration: InputDecoration(labelText: l10n.upiId)),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => context.push('/payout'),
+                  icon: const Icon(Icons.account_balance_outlined, size: 18),
+                  label: Text(l10n.obPayoutTitle),
+                ),
+              ),
               const SizedBox(height: 12),
-              PrilaGradientButton(label: l10n.requestPayout, loading: _busy, onPressed: _busy ? null : _request),
+              PrilaPrimaryButton(label: l10n.requestPayout, loading: _busy, onPressed: _busy ? null : _request),
               const SizedBox(height: 24),
               Text(l10n.payoutHistory, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),

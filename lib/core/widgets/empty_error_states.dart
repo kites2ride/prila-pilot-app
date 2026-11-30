@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pilot/core/theme/prila_colors.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -45,7 +45,7 @@ class EmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              PrilaGradientButton(label: actionLabel!, onPressed: onAction),
+              PrilaPrimaryButton(label: actionLabel!, onPressed: onAction),
             ],
           ],
         ),
@@ -77,7 +77,7 @@ class ErrorState extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              PrilaGradientButton(label: 'Retry', onPressed: onRetry),
+              PrilaPrimaryButton(label: 'Retry', onPressed: onRetry),
             ],
           ],
         ),

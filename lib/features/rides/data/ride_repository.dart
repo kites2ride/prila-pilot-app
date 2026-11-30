@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/network/api_client.dart';
@@ -22,12 +23,25 @@ class PilotRideRepository {
     }
   }
 
-  Future<void> updateLocation({required double lat, required double lng}) async {
+  Future<void> updateLocation({
+    required double lat,
+    required double lng,
+    double? headingDeg,
+    double? speedMps,
+  }) async {
     try {
-      await _dio.post<Map<String, dynamic>>(
+      final res = await _dio.post<Map<String, dynamic>>(
         '/pilot/location',
-        data: {'lat': lat, 'lng': lng},
+        data: {
+          'lat': lat,
+          'lng': lng,
+          if (headingDeg != null && headingDeg.isFinite) 'headingDeg': headingDeg.clamp(0, 360),
+          if (speedMps != null && speedMps.isFinite) 'speedMps': speedMps,
+        },
       );
+      if (kDebugMode && res.data?['ok'] == false) {
+        debugPrint('[pilot/location] rejected: ${res.data?['reason']}');
+      }
     } catch (e) {
       throw mapDioError(e);
     }
@@ -138,6 +152,18 @@ class PilotRideRepository {
         },
       );
       return res.data ?? {};
+    } catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  /// Rate the rider. The server only accepts this after the ride is completed.
+  Future<void> rate(String id, int rating) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/pilot/rides/$id/rate',
+        data: {'rating': rating, 'tags': <String>[]},
+      );
     } catch (e) {
       throw mapDioError(e);
     }

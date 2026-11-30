@@ -4,14 +4,16 @@
   "helloPilot": "Hello, Pilot",
   "continueCta": "Continue",
   "phoneLoginTitle": "Enter your phone number",
-  "phoneLoginSubtitle": "We'll send a one-time password",
-  "phoneHint": "10-digit mobile number",
+  "phoneLoginSubtitle": "We'll send a verification code via SMS",
+  "phoneHint": "Enter 10-digit mobile number",
   "sendOtp": "Send OTP",
   "otpTitle": "Enter OTP",
   "otpSubtitle": "Code sent to {phone}",
   "@otpSubtitle": {
     "placeholders": {
-      "phone": { "type": "String" }
+      "phone": {
+        "type": "String"
+      }
     }
   },
   "verifyOtp": "Verify",
@@ -24,14 +26,103 @@
   "updateOptionalTitle": "Update available",
   "updateNow": "Update now",
   "later": "Later",
-  "requestTab": "Request",
-  "earningTab": "My Earning",
-  "reviewTab": "My Review",
+  "requestTab": "Requests",
+  "earningTab": "Earnings",
+  "reviewTab": "Reviews",
   "walletTab": "Wallet",
   "youAreOnline": "You're Online",
   "youAreOffline": "You're Offline",
   "accept": "Accept",
   "skip": "Skip",
+  "obLangTitle": "Choose your language",
+  "obContinue": "Continue",
+  "obDetailsTitle": "Your details",
+  "obCity": "Operating city",
+  "obVehicle": "Vehicle / service",
+  "obFullName": "Full name",
+  "obFullNameNote": "Enter exact name as on Aadhaar / Driving Licence",
+  "obDob": "Date of birth",
+  "obDobNote": "You must be 18 or older",
+  "obGender": "Gender",
+  "obGenderNote": "Used for Prila Shakti matching. We confirm it from your ID.",
+  "obMale": "Male",
+  "obFemale": "Female",
+  "obOther": "Other",
+  "obReferralLink": "Have a referral code?",
+  "obReferralHint": "Referral code (optional)",
+  "obHubTitle": "Your documents",
+  "obHubSub": "Finish each item. Your progress is saved automatically.",
+  "obPillPending": "Pending",
+  "obPillSaved": "Saved",
+  "obPillInReview": "In review",
+  "obPillApproved": "Approved",
+  "obPillAction": "Action needed",
+  "obOptional": "Optional",
+  "obPayoutTitle": "Payout setup",
+  "obPayoutSub": "Optional now. You can add it later in Earnings.",
+  "obPayoutAdded": "Added",
+  "obSubmit": "Submit for verification",
+  "obSubmitHint": "Finish all required documents to continue",
+  "obTakePhoto": "Take photo",
+  "obFromGallery": "Choose from gallery",
+  "obFront": "Front",
+  "obBack": "Back",
+  "obRetake": "Retake",
+  "obSaveDoc": "Save document",
+  "obSaving": "Saving…",
+  "obSentBack": "Sent back: {reason}",
+  "@obSentBack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "obRulesTitle": "Quick rules",
+  "obRule1": "Carry 2 helmets for Bike rides",
+  "obRule2": "Never ask riders to cancel and pay offline",
+  "obRule3": "Start rides only after entering the customer OTP",
+  "obRule4": "Drive only the vehicle you registered",
+  "obAgree": "I agree to follow these rules",
+  "obBank": "Bank account",
+  "obUpi": "UPI",
+  "obHolder": "Account holder name",
+  "obAccount": "Account number",
+  "obAccountConfirm": "Re-enter account number",
+  "obIfsc": "IFSC code",
+  "obUpiId": "UPI ID",
+  "obPayoutSave": "Save payout details",
+  "obPayoutSaved": "Payout details saved",
+  "obPayoutOnFile": "On file: {summary}",
+  "@obPayoutOnFile": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "obTrackerTitle": "Under verification",
+  "obTrackerSub": "Usually takes 24 hours. You can go online once approved.",
+  "obReupload": "Re-upload {doc}",
+  "@obReupload": {
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCancelledByRider": "Ride was cancelled by the rider",
+  "obDocUnavailable": "This document is not needed for your vehicle.",
+  "obUploadPartial": "One photo did not upload. Tap Save again to retry just that one.",
+  "youEarn": "You earn",
+  "afterPlatformFee": "After platform fee · rider pays {fare}",
+  "@afterPlatformFee": {
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
   "kycTitle": "Complete KYC",
   "kycSubtitle": "Upload required documents for review",
   "underReviewTitle": "Under review",
@@ -55,7 +146,9 @@
   "versionLabel": "Version {version}",
   "@versionLabel": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "activeRide": "Active ride",
@@ -66,15 +159,15 @@
   "enterRideOtp": "Enter ride OTP",
   "startTrip": "Start trip",
   "completeTrip": "Complete & collect cash",
-  "waitingOffers": "Waiting for ride offers…",
+  "waitingOffers": "Waiting for nearby requests",
   "continueTrip": "Continue trip",
   "todaysEarnings": "Today's Earnings",
   "completedTrips": "Completed Trips",
   "rangeToday": "Today",
   "rangeWeek": "Week",
   "rangeMonth": "Month",
-  "netEarnings": "Net earnings",
-  "platformFee": "Platform fee",
+  "netEarnings": "Net Earnings",
+  "platformFee": "Platform Fee",
   "earningsChart": "Earnings chart",
   "transactions": "Transactions",
   "fromReviews": "From reviews",
@@ -100,19 +193,25 @@
   "distanceToPickup": "{distance} to pickup",
   "@distanceToPickup": {
     "placeholders": {
-      "distance": { "type": "String" }
+      "distance": {
+        "type": "String"
+      }
     }
   },
-  "tripDistance": "Trip {distance}",
+  "tripDistance": "{distance} trip",
   "@tripDistance": {
     "placeholders": {
-      "distance": { "type": "String" }
+      "distance": {
+        "type": "String"
+      }
     }
   },
   "collectCash": "Collect {amount} cash",
   "@collectCash": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "cash": "Cash",
@@ -123,7 +222,9 @@
   "kycRejectReason": "Reason: {reason}",
   "@kycRejectReason": {
     "placeholders": {
-      "reason": { "type": "String" }
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "kycContactAdminHint": "Please contact admin.",
@@ -132,7 +233,9 @@
   "kycSentOn": "Sent on {date}",
   "@kycSentOn": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "uploadAgain": "Please upload again",
@@ -165,19 +268,25 @@
   "collectFromSender": "Collect {amount} cash from the sender before you start",
   "@collectFromSender": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "iCollectedAmount": "I collected {amount}",
   "@iCollectedAmount": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "collectFromReceiver": "Collect {amount} cash from the receiver",
   "@collectFromReceiver": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "paidAtPickup": "Paid at pickup",
@@ -186,5 +295,68 @@
   "completeWithoutCash": "Complete without cash",
   "completeDelivery": "Complete delivery",
   "callSender": "Call sender",
-  "callFailed": "Couldn't start the call. Try again."
+  "callFailed": "Couldn't start the call. Try again.",
+  "goOnlineHint": "Go online to receive ride requests",
+  "upi": "UPI",
+  "call": "Call",
+  "riderFallback": "Prila Rider",
+  "helpLabel": "Help",
+  "helpMessage": "Trouble signing in? Contact Prila support.",
+  "consentPrefix": "By continuing, you confirm you are 18+ and agree to our ",
+  "termsLink": "Terms & Conditions",
+  "consentAnd": " and ",
+  "privacyLink": "Privacy Policy",
+  "consentSuffix": ".",
+  "resumeTrip": "Resume trip →",
+  "statusHeadingToPickup": "Heading to pickup",
+  "statusArrivedAskOtp": "Arrived at pickup • Ask rider for OTP",
+  "statusTripInProgress": "Trip in progress",
+  "noTransactionsYet": "No transactions yet",
+  "noTransactionsHint": "Completed trip payouts will appear here",
+  "txTripEarnings": "Trip earnings",
+  "txCommission": "Platform commission",
+  "txPlatformFee": "Platform fee",
+  "txCashCollected": "Cash collected",
+  "txIncentive": "Incentive bonus",
+  "txPayout": "Payout",
+  "txDuesSettled": "Dues settled",
+  "txCancellationFee": "Cancellation fee",
+  "txAdjustment": "Adjustment",
+  "txCashTrip": "Cash trip",
+  "txOnlineTrip": "Online trip",
+  "slideToAccept": "Slide to Accept",
+  "slideToArrive": "Slide to Arrive",
+  "slideToComplete": "Slide to Complete Ride",
+  "estEarning": "Est. earning",
+  "collectCashBig": "Collect {amount} Cash",
+  "@collectCashBig": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tripCompleteTitle": "Trip complete",
+  "promoApplied": "Promo applied: {amount} off. Collect only the amount shown.",
+  "@promoApplied": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rateRider": "Rate your rider",
+  "cashCollectedDone": "Cash Collected • Done",
+  "doneCta": "Done",
+  "etaMinutes": "{minutes} min",
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sos": "SOS",
+  "avgPerDay": "Avg / day",
+  "bestDay": "Best day"
 }

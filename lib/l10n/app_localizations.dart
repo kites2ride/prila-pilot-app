@@ -125,13 +125,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneLoginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll send a one-time password'**
+  /// **'We\'ll send a verification code via SMS'**
   String get phoneLoginSubtitle;
 
   /// No description provided for @phoneHint.
   ///
   /// In en, this message translates to:
-  /// **'10-digit mobile number'**
+  /// **'Enter 10-digit mobile number'**
   String get phoneHint;
 
   /// No description provided for @sendOtp.
@@ -215,19 +215,19 @@ abstract class AppLocalizations {
   /// No description provided for @requestTab.
   ///
   /// In en, this message translates to:
-  /// **'Request'**
+  /// **'Requests'**
   String get requestTab;
 
   /// No description provided for @earningTab.
   ///
   /// In en, this message translates to:
-  /// **'My Earning'**
+  /// **'Earnings'**
   String get earningTab;
 
   /// No description provided for @reviewTab.
   ///
   /// In en, this message translates to:
-  /// **'My Review'**
+  /// **'Reviews'**
   String get reviewTab;
 
   /// No description provided for @walletTab.
@@ -259,6 +259,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get skip;
+
+  /// No description provided for @obLangTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get obLangTitle;
+
+  /// No description provided for @obContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get obContinue;
+
+  /// No description provided for @obDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get obDetailsTitle;
+
+  /// No description provided for @obCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating city'**
+  String get obCity;
+
+  /// No description provided for @obVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle / service'**
+  String get obVehicle;
+
+  /// No description provided for @obFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get obFullName;
+
+  /// No description provided for @obFullNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exact name as on Aadhaar / Driving Licence'**
+  String get obFullNameNote;
+
+  /// No description provided for @obDob.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get obDob;
+
+  /// No description provided for @obDobNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be 18 or older'**
+  String get obDobNote;
+
+  /// No description provided for @obGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get obGender;
+
+  /// No description provided for @obGenderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for Prila Shakti matching. We confirm it from your ID.'**
+  String get obGenderNote;
+
+  /// No description provided for @obMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get obMale;
+
+  /// No description provided for @obFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get obFemale;
+
+  /// No description provided for @obOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get obOther;
+
+  /// No description provided for @obReferralLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a referral code?'**
+  String get obReferralLink;
+
+  /// No description provided for @obReferralHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code (optional)'**
+  String get obReferralHint;
+
+  /// No description provided for @obHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents'**
+  String get obHubTitle;
+
+  /// No description provided for @obHubSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish each item. Your progress is saved automatically.'**
+  String get obHubSub;
+
+  /// No description provided for @obPillPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get obPillPending;
+
+  /// No description provided for @obPillSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get obPillSaved;
+
+  /// No description provided for @obPillInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get obPillInReview;
+
+  /// No description provided for @obPillApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get obPillApproved;
+
+  /// No description provided for @obPillAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action needed'**
+  String get obPillAction;
+
+  /// No description provided for @obOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get obOptional;
+
+  /// No description provided for @obPayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout setup'**
+  String get obPayoutTitle;
+
+  /// No description provided for @obPayoutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional now. You can add it later in Earnings.'**
+  String get obPayoutSub;
+
+  /// No description provided for @obPayoutAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get obPayoutAdded;
+
+  /// No description provided for @obSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for verification'**
+  String get obSubmit;
+
+  /// No description provided for @obSubmitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish all required documents to continue'**
+  String get obSubmitHint;
+
+  /// No description provided for @obTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get obTakePhoto;
+
+  /// No description provided for @obFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get obFromGallery;
+
+  /// No description provided for @obFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get obFront;
+
+  /// No description provided for @obBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get obBack;
+
+  /// No description provided for @obRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get obRetake;
+
+  /// No description provided for @obSaveDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save document'**
+  String get obSaveDoc;
+
+  /// No description provided for @obSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get obSaving;
+
+  /// No description provided for @obSentBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back: {reason}'**
+  String obSentBack(String reason);
+
+  /// No description provided for @obRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick rules'**
+  String get obRulesTitle;
+
+  /// No description provided for @obRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry 2 helmets for Bike rides'**
+  String get obRule1;
+
+  /// No description provided for @obRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Never ask riders to cancel and pay offline'**
+  String get obRule2;
+
+  /// No description provided for @obRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Start rides only after entering the customer OTP'**
+  String get obRule3;
+
+  /// No description provided for @obRule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive only the vehicle you registered'**
+  String get obRule4;
+
+  /// No description provided for @obAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to follow these rules'**
+  String get obAgree;
+
+  /// No description provided for @obBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get obBank;
+
+  /// No description provided for @obUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get obUpi;
+
+  /// No description provided for @obHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Account holder name'**
+  String get obHolder;
+
+  /// No description provided for @obAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get obAccount;
+
+  /// No description provided for @obAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter account number'**
+  String get obAccountConfirm;
+
+  /// No description provided for @obIfsc.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC code'**
+  String get obIfsc;
+
+  /// No description provided for @obUpiId.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get obUpiId;
+
+  /// No description provided for @obPayoutSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save payout details'**
+  String get obPayoutSave;
+
+  /// No description provided for @obPayoutSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout details saved'**
+  String get obPayoutSaved;
+
+  /// No description provided for @obPayoutOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'On file: {summary}'**
+  String obPayoutOnFile(String summary);
+
+  /// No description provided for @obTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Under verification'**
+  String get obTrackerTitle;
+
+  /// No description provided for @obTrackerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually takes 24 hours. You can go online once approved.'**
+  String get obTrackerSub;
+
+  /// No description provided for @obReupload.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-upload {doc}'**
+  String obReupload(String doc);
+
+  /// No description provided for @rideCancelledByRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride was cancelled by the rider'**
+  String get rideCancelledByRider;
+
+  /// No description provided for @obDocUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is not needed for your vehicle.'**
+  String get obDocUnavailable;
+
+  /// No description provided for @obUploadPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'One photo did not upload. Tap Save again to retry just that one.'**
+  String get obUploadPartial;
+
+  /// No description provided for @youEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'You earn'**
+  String get youEarn;
+
+  /// No description provided for @afterPlatformFee.
+  ///
+  /// In en, this message translates to:
+  /// **'After platform fee · rider pays {fare}'**
+  String afterPlatformFee(String fare);
 
   /// No description provided for @kycTitle.
   ///
@@ -437,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @waitingOffers.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for ride offers…'**
+  /// **'Waiting for nearby requests'**
   String get waitingOffers;
 
   /// No description provided for @continueTrip.
@@ -479,13 +845,13 @@ abstract class AppLocalizations {
   /// No description provided for @netEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Net earnings'**
+  /// **'Net Earnings'**
   String get netEarnings;
 
   /// No description provided for @platformFee.
   ///
   /// In en, this message translates to:
-  /// **'Platform fee'**
+  /// **'Platform Fee'**
   String get platformFee;
 
   /// No description provided for @earningsChart.
@@ -611,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripDistance.
   ///
   /// In en, this message translates to:
-  /// **'Trip {distance}'**
+  /// **'{distance} trip'**
   String tripDistance(String distance);
 
   /// No description provided for @collectCash.
@@ -901,6 +1267,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t start the call. Try again.'**
   String get callFailed;
+
+  /// No description provided for @goOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to receive ride requests'**
+  String get goOnlineHint;
+
+  /// No description provided for @upi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get upi;
+
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// No description provided for @riderFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Prila Rider'**
+  String get riderFallback;
+
+  /// No description provided for @helpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpLabel;
+
+  /// No description provided for @helpMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Trouble signing in? Contact Prila support.'**
+  String get helpMessage;
+
+  /// No description provided for @consentPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you confirm you are 18+ and agree to our '**
+  String get consentPrefix;
+
+  /// No description provided for @termsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get termsLink;
+
+  /// No description provided for @consentAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get consentAnd;
+
+  /// No description provided for @privacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyLink;
+
+  /// No description provided for @consentSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get consentSuffix;
+
+  /// No description provided for @resumeTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume trip →'**
+  String get resumeTrip;
+
+  /// No description provided for @statusHeadingToPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to pickup'**
+  String get statusHeadingToPickup;
+
+  /// No description provided for @statusArrivedAskOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at pickup • Ask rider for OTP'**
+  String get statusArrivedAskOtp;
+
+  /// No description provided for @statusTripInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip in progress'**
+  String get statusTripInProgress;
+
+  /// No description provided for @noTransactionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get noTransactionsYet;
+
+  /// No description provided for @noTransactionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed trip payouts will appear here'**
+  String get noTransactionsHint;
+
+  /// No description provided for @txTripEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip earnings'**
+  String get txTripEarnings;
+
+  /// No description provided for @txCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform commission'**
+  String get txCommission;
+
+  /// No description provided for @txPlatformFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform fee'**
+  String get txPlatformFee;
+
+  /// No description provided for @txCashCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash collected'**
+  String get txCashCollected;
+
+  /// No description provided for @txIncentive.
+  ///
+  /// In en, this message translates to:
+  /// **'Incentive bonus'**
+  String get txIncentive;
+
+  /// No description provided for @txPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get txPayout;
+
+  /// No description provided for @txDuesSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues settled'**
+  String get txDuesSettled;
+
+  /// No description provided for @txCancellationFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee'**
+  String get txCancellationFee;
+
+  /// No description provided for @txAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get txAdjustment;
+
+  /// No description provided for @txCashTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash trip'**
+  String get txCashTrip;
+
+  /// No description provided for @txOnlineTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Online trip'**
+  String get txOnlineTrip;
+
+  /// No description provided for @slideToAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to Accept'**
+  String get slideToAccept;
+
+  /// No description provided for @slideToArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to Arrive'**
+  String get slideToArrive;
+
+  /// No description provided for @slideToComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to Complete Ride'**
+  String get slideToComplete;
+
+  /// No description provided for @estEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. earning'**
+  String get estEarning;
+
+  /// No description provided for @collectCashBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} Cash'**
+  String collectCashBig(String amount);
+
+  /// No description provided for @tripCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip complete'**
+  String get tripCompleteTitle;
+
+  /// No description provided for @promoApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo applied: {amount} off. Collect only the amount shown.'**
+  String promoApplied(String amount);
+
+  /// No description provided for @rateRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your rider'**
+  String get rateRider;
+
+  /// No description provided for @cashCollectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Collected • Done'**
+  String get cashCollectedDone;
+
+  /// No description provided for @doneCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneCta;
+
+  /// No description provided for @etaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String etaMinutes(int minutes);
+
+  /// No description provided for @sos.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS'**
+  String get sos;
+
+  /// No description provided for @avgPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg / day'**
+  String get avgPerDay;
+
+  /// No description provided for @bestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best day'**
+  String get bestDay;
 }
 
 class _AppLocalizationsDelegate

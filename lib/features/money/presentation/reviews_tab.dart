@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
+import 'package:pilot/core/widgets/prila_bottom_nav.dart' show kNavBottomSpace;
 import 'package:pilot/core/widgets/prila_card.dart';
 import 'package:pilot/features/money/data/money_repository.dart';
 import 'package:pilot/l10n/app_localizations.dart';
@@ -10,6 +11,8 @@ final reviewsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) {
   return ref.watch(moneyRepositoryProvider).reviews();
 });
 
+const _starAmber = Color(0xFFF59E0B);
+
 class ReviewsTab extends ConsumerWidget {
   const ReviewsTab({super.key});
 
@@ -17,9 +20,11 @@ class ReviewsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final async = ref.watch(reviewsProvider);
 
     return SafeArea(
+      bottom: false,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorState(message: e.toString(), onRetry: () => ref.invalidate(reviewsProvider)),
@@ -31,23 +36,48 @@ class ReviewsTab extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(reviewsProvider),
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, kNavBottomSpace),
               children: [
-                Text(l10n.reviewTab, style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 16),
+                Text(
+                  l10n.reviewTab,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.6,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 PrilaCard(
+                  padding: const EdgeInsets.all(18),
                   child: Row(
                     children: [
-                      Icon(Icons.star_rounded, color: colors.primary, size: 40),
-                      const SizedBox(width: 12),
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: dark ? _starAmber.withValues(alpha: 0.18) : const Color(0xFFFEF3C7),
+                        ),
+                        child: const Icon(Icons.star_rounded, color: _starAmber, size: 26),
+                      ),
+                      const SizedBox(width: 14),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             avg != null ? avg.toStringAsFixed(1) : '—',
-                            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: colors.primary,
+                              fontFeatures: PrilaTheme.tabular,
+                            ),
                           ),
-                          Text('${l10n.fromReviews}: $count'),
+                          Text(
+                            '${l10n.fromReviews}: $count',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: colors.muted),
+                          ),
                         ],
                       ),
                     ],
@@ -68,19 +98,28 @@ class ReviewsTab extends ConsumerWidget {
                                 final r = ((raw as Map)['rating'] as num?)?.toInt() ?? 0;
                                 return Icon(
                                   i < r ? Icons.star_rounded : Icons.star_outline_rounded,
-                                  color: i < r ? colors.primary : colors.border,
+                                  color: i < r ? _starAmber : colors.border,
                                   size: 18,
                                 );
                               }),
                               const Spacer(),
-                              Text((raw as Map)['serviceType']?.toString() ?? ''),
+                              Text(
+                                (raw as Map)['serviceType']?.toString() ?? '',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.muted),
+                              ),
                             ],
                           ),
-                          if (((raw)['tags'] as List?)?.isNotEmpty == true)
-                            Text(((raw)['tags'] as List).join(' · '), style: Theme.of(context).textTheme.bodySmall),
+                          if (((raw)['tags'] as List?)?.isNotEmpty == true) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              ((raw)['tags'] as List).join(' · '),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: colors.secondary),
+                            ),
+                          ],
+                          const SizedBox(height: 4),
                           Text(
                             '${raw['pickup'] ?? ''} → ${raw['drop'] ?? ''}',
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: TextStyle(fontSize: 12.5, color: colors.muted),
                           ),
                         ],
                       ),

@@ -23,6 +23,14 @@ class BootstrapController extends StateNotifier<AsyncValue<BootstrapConfig>> {
   Future<void> refresh() async {
     final store = _ref.read(secureStoreProvider);
     final dio = _ref.read(dioProvider);
+    if (state.isLoading && !state.hasValue) {
+      final cached = await store.read(SecureStore.bootstrapCacheKey);
+      if (cached != null) {
+        try {
+          state = AsyncValue.data(BootstrapConfig.fromJson(jsonDecode(cached) as Map<String, dynamic>));
+        } catch (_) {}
+      }
+    }
     try {
       final info = await PackageInfo.fromPlatform();
       final build = int.tryParse(info.buildNumber) ?? 0;

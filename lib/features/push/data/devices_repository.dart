@@ -21,6 +21,37 @@ class DevicesRepository {
     }
   }
 
+  /// Token + app version + real OS permission state (`POST /notifications/token`).
+  Future<void> registerNotificationToken({
+    required String token,
+    required String platform,
+    String? appVersion,
+    bool enabled = true,
+  }) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/notifications/token',
+        data: {
+          'token': token,
+          'platform': platform,
+          'appVersion': ?appVersion,
+          'notificationsEnabled': enabled,
+        },
+      );
+    } catch (_) {
+      await registerPushToken(pushToken: token, platform: platform); // older server
+    }
+  }
+
+  /// Logout: this phone must stop receiving this pilot's ride requests.
+  Future<void> unregisterNotificationToken(String token) async {
+    try {
+      await _dio.delete<Map<String, dynamic>>('/notifications/token', data: {'token': token});
+    } catch (_) {
+      /* best effort */
+    }
+  }
+
   Future<void> syncPermissions({
     String? locationPermission,
     String? notificationPermission,
@@ -54,7 +85,7 @@ class DevicesRepository {
 
   Future<void> markRead(String id) async {
     try {
-      await _dio.post<Map<String, dynamic>>('/notifications/$id/read');
+      await _dio.patch<Map<String, dynamic>>('/notifications/$id/read', data: <String, dynamic>{});
     } catch (_) {}
   }
 

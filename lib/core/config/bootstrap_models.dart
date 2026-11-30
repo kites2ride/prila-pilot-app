@@ -11,6 +11,7 @@ class BootstrapConfig {
     required this.languages,
     required this.services,
     required this.cityName,
+    this.cityTopic,
     required this.acceptTimeoutSec,
     this.supportPhone,
     this.kycDocuments = const {},
@@ -27,6 +28,9 @@ class BootstrapConfig {
   final List<String> languages;
   final List<ServiceTile> services;
   final String? cityName;
+
+  /// FCM topic for this city and app (`city_<slug>_pilot`), built by the server. Null = none.
+  final String? cityTopic;
   final int acceptTimeoutSec;
   final String? supportPhone;
 
@@ -99,6 +103,7 @@ class BootstrapConfig {
           .map((e) => ServiceTile.fromJson(e.cast<String, dynamic>()))
           .toList(),
       cityName: city?['name'] as String?,
+      cityTopic: ((json['topics'] as Map?)?['city'] as String?),
       acceptTimeoutSec: (matching['acceptTimeoutSec'] as num?)?.toInt() ?? 15,
       supportPhone: (phone == null || phone.isEmpty) ? null : phone,
       kycDocuments: kycDocuments,
@@ -120,6 +125,7 @@ class BootstrapConfig {
           'name': cityName,
           'services': services.map((e) => e.toJson()).toList(),
         },
+        'topics': {'city': cityTopic},
         'matchingHints': {'acceptTimeoutSec': acceptTimeoutSec},
         'support': {'phone': supportPhone},
         'kycDocuments': {

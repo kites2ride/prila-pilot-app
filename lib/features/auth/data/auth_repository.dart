@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:pilot/features/push/topic_subscription.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pilot/core/network/api_client.dart';
 import 'package:pilot/core/storage/secure_store.dart';
@@ -44,7 +46,20 @@ class AuthRepository {
     return token != null && token.isNotEmpty;
   }
 
-  Future<void> logout() => _store.clearSession();
+  /// Removes this phone's push token first (needs the session), then clears it.
+  Future<void> logout() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && token.isNotEmpty) {
+        await _dio.delete<Map<String, dynamic>>('/notifications/token', data: {'token': token});
+      }
+    } catch (_) {
+      // FCM not configured / offline: logging out must never fail because of push
+    }
+    // Stop city pushes for whoever signs in next on this phone (non-fatal, never blocks logout).
+    await TopicSubscription(_store).clear();
+    await _store.clearSession();
+  }
 }
 
 final authSessionProvider = FutureProvider<bool>((ref) {

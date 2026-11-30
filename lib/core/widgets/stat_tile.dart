@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/prila_card.dart';
 
+/// Label + big tabular number. Ink-coloured, never brand-coloured.
 class StatTile extends StatelessWidget {
   const StatTile({
     super.key,
@@ -26,17 +27,19 @@ class StatTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: colors.muted),
           ),
           const SizedBox(height: 8),
           Text(
             value,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: accent ?? colors.primary,
-                ),
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: accent ?? colors.primary,
+              fontFeatures: PrilaTheme.tabular,
+            ),
           ),
         ],
       ),

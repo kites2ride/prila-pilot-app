@@ -94,6 +94,205 @@ class AppLocalizationsTe extends AppLocalizations {
   String get skip => 'దాటవేయి';
 
   @override
+  String get obLangTitle => 'మీ భాషను ఎంచుకోండి';
+
+  @override
+  String get obContinue => 'కొనసాగించండి';
+
+  @override
+  String get obDetailsTitle => 'మీ వివరాలు';
+
+  @override
+  String get obCity => 'మీరు పనిచేసే నగరం';
+
+  @override
+  String get obVehicle => 'వాహనం / సేవ';
+
+  @override
+  String get obFullName => 'పూర్తి పేరు';
+
+  @override
+  String get obFullNameNote =>
+      'ఆధార్ / డ్రైవింగ్ లైసెన్స్‌లో ఉన్న పేరునే నమోదు చేయండి';
+
+  @override
+  String get obDob => 'పుట్టిన తేదీ';
+
+  @override
+  String get obDobNote => 'మీకు 18 ఏళ్లు నిండి ఉండాలి';
+
+  @override
+  String get obGender => 'లింగం';
+
+  @override
+  String get obGenderNote =>
+      'ప్రిలా శక్తి మ్యాచింగ్ కోసం. మీ IDతో ధృవీకరిస్తాం.';
+
+  @override
+  String get obMale => 'పురుషుడు';
+
+  @override
+  String get obFemale => 'స్త్రీ';
+
+  @override
+  String get obOther => 'ఇతర';
+
+  @override
+  String get obReferralLink => 'రెఫరల్ కోడ్ ఉందా?';
+
+  @override
+  String get obReferralHint => 'రెఫరల్ కోడ్ (ఐచ్ఛికం)';
+
+  @override
+  String get obHubTitle => 'మీ పత్రాలు';
+
+  @override
+  String get obHubSub =>
+      'ప్రతి అంశాన్ని పూర్తి చేయండి. మీ పురోగతి ఆటోమేటిక్‌గా సేవ్ అవుతుంది.';
+
+  @override
+  String get obPillPending => 'పెండింగ్';
+
+  @override
+  String get obPillSaved => 'సేవ్ అయింది';
+
+  @override
+  String get obPillInReview => 'సమీక్షలో';
+
+  @override
+  String get obPillApproved => 'ఆమోదించబడింది';
+
+  @override
+  String get obPillAction => 'చర్య అవసరం';
+
+  @override
+  String get obOptional => 'ఐచ్ఛికం';
+
+  @override
+  String get obPayoutTitle => 'పేఅవుట్ సెటప్';
+
+  @override
+  String get obPayoutSub =>
+      'ఇప్పుడు ఐచ్ఛికం. తర్వాత ఎర్నింగ్స్‌లో జోడించవచ్చు.';
+
+  @override
+  String get obPayoutAdded => 'జోడించారు';
+
+  @override
+  String get obSubmit => 'ధృవీకరణ కోసం సమర్పించండి';
+
+  @override
+  String get obSubmitHint =>
+      'కొనసాగడానికి అవసరమైన అన్ని పత్రాలను పూర్తి చేయండి';
+
+  @override
+  String get obTakePhoto => 'ఫోటో తీయండి';
+
+  @override
+  String get obFromGallery => 'గ్యాలరీ నుండి ఎంచుకోండి';
+
+  @override
+  String get obFront => 'ముందు వైపు';
+
+  @override
+  String get obBack => 'వెనుక వైపు';
+
+  @override
+  String get obRetake => 'మళ్లీ తీయండి';
+
+  @override
+  String get obSaveDoc => 'పత్రాన్ని సేవ్ చేయండి';
+
+  @override
+  String get obSaving => 'సేవ్ అవుతోంది…';
+
+  @override
+  String obSentBack(String reason) {
+    return 'తిరిగి పంపబడింది: $reason';
+  }
+
+  @override
+  String get obRulesTitle => 'ముఖ్యమైన నియమాలు';
+
+  @override
+  String get obRule1 => 'బైక్ రైడ్‌లకు 2 హెల్మెట్లు తీసుకెళ్లండి';
+
+  @override
+  String get obRule2 =>
+      'రైడర్‌ను రద్దు చేసి ఆఫ్‌లైన్‌లో చెల్లించమని ఎప్పుడూ అడగవద్దు';
+
+  @override
+  String get obRule3 => 'కస్టమర్ OTP నమోదు చేసిన తర్వాతే రైడ్ ప్రారంభించండి';
+
+  @override
+  String get obRule4 => 'మీరు నమోదు చేసిన వాహనాన్నే నడపండి';
+
+  @override
+  String get obAgree => 'ఈ నియమాలను పాటిస్తానని అంగీకరిస్తున్నాను';
+
+  @override
+  String get obBank => 'బ్యాంక్ ఖాతా';
+
+  @override
+  String get obUpi => 'UPI';
+
+  @override
+  String get obHolder => 'ఖాతాదారు పేరు';
+
+  @override
+  String get obAccount => 'ఖాతా నంబర్';
+
+  @override
+  String get obAccountConfirm => 'ఖాతా నంబర్‌ను మళ్లీ నమోదు చేయండి';
+
+  @override
+  String get obIfsc => 'IFSC కోడ్';
+
+  @override
+  String get obUpiId => 'UPI ID';
+
+  @override
+  String get obPayoutSave => 'పేఅవుట్ వివరాలు సేవ్ చేయండి';
+
+  @override
+  String get obPayoutSaved => 'పేఅవుట్ వివరాలు సేవ్ అయ్యాయి';
+
+  @override
+  String obPayoutOnFile(String summary) {
+    return 'నమోదైంది: $summary';
+  }
+
+  @override
+  String get obTrackerTitle => 'ధృవీకరణలో ఉంది';
+
+  @override
+  String get obTrackerSub =>
+      'సాధారణంగా 24 గంటలు పడుతుంది. ఆమోదం తర్వాత ఆన్‌లైన్‌కు వెళ్లవచ్చు.';
+
+  @override
+  String obReupload(String doc) {
+    return '$doc మళ్లీ అప్‌లోడ్ చేయండి';
+  }
+
+  @override
+  String get rideCancelledByRider => 'రైడర్ రైడ్‌ను రద్దు చేశారు';
+
+  @override
+  String get obDocUnavailable => 'మీ వాహనానికి ఈ పత్రం అవసరం లేదు.';
+
+  @override
+  String get obUploadPartial =>
+      'ఒక ఫోటో అప్‌లోడ్ కాలేదు. ఆ ఒక్కటే మళ్లీ పంపడానికి సేవ్ నొక్కండి.';
+
+  @override
+  String get youEarn => 'మీ ఆదాయం';
+
+  @override
+  String afterPlatformFee(String fare) {
+    return 'ప్లాట్‌ఫామ్ ఫీజు తర్వాత · రైడర్ చెల్లించేది $fare';
+  }
+
+  @override
   String get kycTitle => 'KYC పూర్తి చేయండి';
 
   @override
@@ -441,4 +640,139 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get callFailed => 'కాల్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get goOnlineHint =>
+      'రైడ్ రిక్వెస్ట్‌లు పొందడానికి ఆన్‌లైన్‌లోకి వెళ్ళండి';
+
+  @override
+  String get upi => 'UPI';
+
+  @override
+  String get call => 'కాల్';
+
+  @override
+  String get riderFallback => 'ప్రిలా రైడర్';
+
+  @override
+  String get helpLabel => 'సహాయం';
+
+  @override
+  String get helpMessage =>
+      'సైన్ ఇన్‌లో ఇబ్బందా? ప్రిలా సపోర్ట్‌ను సంప్రదించండి.';
+
+  @override
+  String get consentPrefix => 'కొనసాగడం ద్వారా మీరు 18+ అని మరియు మా ';
+
+  @override
+  String get termsLink => 'నిబంధనలు & షరతులు';
+
+  @override
+  String get consentAnd => ' మరియు ';
+
+  @override
+  String get privacyLink => 'గోప్యతా విధానం';
+
+  @override
+  String get consentSuffix => ' లకు అంగీకరిస్తున్నారు.';
+
+  @override
+  String get resumeTrip => 'ట్రిప్ కొనసాగించండి →';
+
+  @override
+  String get statusHeadingToPickup => 'పికప్‌కు వెళ్తున్నారు';
+
+  @override
+  String get statusArrivedAskOtp => 'పికప్ వద్దకు చేరారు • రైడర్ OTP అడగండి';
+
+  @override
+  String get statusTripInProgress => 'ట్రిప్ జరుగుతోంది';
+
+  @override
+  String get noTransactionsYet => 'ఇంకా లావాదేవీలు లేవు';
+
+  @override
+  String get noTransactionsHint =>
+      'పూర్తయిన ట్రిప్ చెల్లింపులు ఇక్కడ కనిపిస్తాయి';
+
+  @override
+  String get txTripEarnings => 'ట్రిప్ ఆదాయం';
+
+  @override
+  String get txCommission => 'ప్లాట్‌ఫామ్ కమిషన్';
+
+  @override
+  String get txPlatformFee => 'ప్లాట్‌ఫామ్ ఫీజు';
+
+  @override
+  String get txCashCollected => 'వసూలు చేసిన నగదు';
+
+  @override
+  String get txIncentive => 'ఇన్సెంటివ్ బోనస్';
+
+  @override
+  String get txPayout => 'పేఔట్';
+
+  @override
+  String get txDuesSettled => 'బకాయిలు చెల్లించారు';
+
+  @override
+  String get txCancellationFee => 'రద్దు రుసుము';
+
+  @override
+  String get txAdjustment => 'సర్దుబాటు';
+
+  @override
+  String get txCashTrip => 'నగదు ట్రిప్';
+
+  @override
+  String get txOnlineTrip => 'ఆన్‌లైన్ ట్రిప్';
+
+  @override
+  String get slideToAccept => 'అంగీకరించడానికి స్లైడ్ చేయండి';
+
+  @override
+  String get slideToArrive => 'చేరుకున్నానని స్లైడ్ చేయండి';
+
+  @override
+  String get slideToComplete => 'రైడ్ పూర్తి చేయడానికి స్లైడ్ చేయండి';
+
+  @override
+  String get estEarning => 'అంచనా ఆదాయం';
+
+  @override
+  String collectCashBig(String amount) {
+    return '$amount నగదు వసూలు చేయండి';
+  }
+
+  @override
+  String get tripCompleteTitle => 'ట్రిప్ పూర్తయింది';
+
+  @override
+  String promoApplied(String amount) {
+    return 'ప్రోమో వర్తించింది: $amount తగ్గింపు. చూపిన మొత్తం మాత్రమే వసూలు చేయండి.';
+  }
+
+  @override
+  String get rateRider => 'రైడర్‌కు రేటింగ్ ఇవ్వండి';
+
+  @override
+  String get cashCollectedDone => 'నగదు వసూలైంది • పూర్తి';
+
+  @override
+  String get doneCta => 'పూర్తి';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '$minutes నిమి';
+  }
+
+  @override
+  String get sos => 'SOS';
+
+  @override
+  String get avgPerDay => 'రోజుకు సగటు';
+
+  @override
+  String get bestDay => 'ఉత్తమ రోజు';
 }

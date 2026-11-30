@@ -15,6 +15,131 @@ final kycStatusProvider = FutureProvider.autoDispose<KycStatus>(
   (ref) => ref.watch(kycRepositoryProvider).fetchStatus(),
 );
 
+final openCitiesProvider = FutureProvider.autoDispose<List<OpenCity>>(
+  (ref) => ref.watch(kycRepositoryProvider).cities(),
+);
+
+final payoutProvider = FutureProvider.autoDispose<PayoutSummary>(
+  (ref) => ref.watch(kycRepositoryProvider).payout(),
+);
+
+class OpenCity {
+  const OpenCity({required this.slug, required this.name, required this.services});
+  final String slug;
+  final String name;
+  final List<String> services;
+
+  factory OpenCity.fromJson(Map<String, dynamic> j) => OpenCity(
+        slug: j['slug'] as String,
+        name: j['name'] as String,
+        services: ((j['services'] as List?) ?? const []).map((e) => e.toString()).toList(),
+      );
+}
+
+class DocField {
+  const DocField({required this.key, required this.label, required this.type, required this.required, this.hint});
+  final String key;
+  final String label;
+
+  /// text | date | year
+  final String type;
+  final bool required;
+  final String? hint;
+
+  factory DocField.fromJson(Map<String, dynamic> j) => DocField(
+        key: j['key'] as String,
+        label: j['label'] as String,
+        type: j['type'] as String? ?? 'text',
+        required: j['required'] != false,
+        hint: j['hint'] as String?,
+      );
+}
+
+/// One row of the checklist hub. Everything about it (sides, typed fields, camera hint) comes from the server.
+class KycDoc {
+  const KycDoc({
+    required this.id,
+    required this.label,
+    required this.required,
+    required this.sides,
+    required this.camera,
+    required this.hint,
+    required this.fields,
+    required this.state,
+    required this.uploaded,
+    this.rejectReason,
+    this.meta = const {},
+  });
+
+  final String id;
+  final String label;
+  final bool required;
+
+  /// 1 = single photo, 2 = front and back.
+  final int sides;
+
+  /// document | selfie | vehicle
+  final String camera;
+  final String hint;
+  final List<DocField> fields;
+
+  /// pending | uploaded | in_review | approved | action_needed
+  final String state;
+  final bool uploaded;
+  final String? rejectReason;
+  final Map<String, String> meta;
+
+  bool get needsAction => state == 'action_needed';
+
+  factory KycDoc.fromJson(Map<String, dynamic> j) => KycDoc(
+        id: j['id'] as String,
+        label: j['label'] as String,
+        required: j['required'] != false,
+        sides: (j['sides'] as num?)?.toInt() ?? 1,
+        camera: j['camera'] as String? ?? 'document',
+        hint: j['hint'] as String? ?? '',
+        fields: ((j['fields'] as List?) ?? const []).map((e) => DocField.fromJson(e as Map<String, dynamic>)).toList(),
+        state: j['state'] as String? ?? 'pending',
+        uploaded: j['uploaded'] == true,
+        rejectReason: j['rejectReason'] as String?,
+        meta: {for (final e in ((j['meta'] as Map?) ?? const {}).entries) e.key.toString(): e.value.toString()},
+      );
+}
+
+class OnboardingProfile {
+  const OnboardingProfile({
+    this.language,
+    this.citySlug,
+    this.vehicleType,
+    this.name,
+    this.dob,
+    this.gender,
+    this.referralCode,
+    this.complete = false,
+  });
+  final String? language;
+  final String? citySlug;
+  final String? vehicleType;
+  final String? name;
+  final String? dob;
+  final String? gender;
+  final String? referralCode;
+  final bool complete;
+
+  factory OnboardingProfile.fromJson(Map<String, dynamic>? j) => j == null
+      ? const OnboardingProfile()
+      : OnboardingProfile(
+          language: j['language'] as String?,
+          citySlug: j['citySlug'] as String?,
+          vehicleType: j['vehicleType'] as String?,
+          name: j['name'] as String?,
+          dob: j['dob'] as String?,
+          gender: j['gender'] as String?,
+          referralCode: j['referralCode'] as String?,
+          complete: j['complete'] == true,
+        );
+}
+
 class KycStatus {
   const KycStatus({
     required this.status,
@@ -25,6 +150,10 @@ class KycStatus {
     this.vehicleType,
     this.vehicleNumber,
     this.uploadedDocs = const [],
+    this.documents = const [],
+    this.profile = const OnboardingProfile(),
+    this.canSubmit = false,
+    this.payoutSet = false,
   });
 
   /// not_started | pending | approved | rejected
@@ -36,6 +165,10 @@ class KycStatus {
   final String? vehicleType;
   final String? vehicleNumber;
   final List<String> uploadedDocs;
+  final List<KycDoc> documents;
+  final OnboardingProfile profile;
+  final bool canSubmit;
+  final bool payoutSet;
 
   bool get isApproved => status == 'approved';
   bool get isPending => status == 'pending';
@@ -50,13 +183,37 @@ class KycStatus {
         vehicleType: j['vehicleType'] as String?,
         vehicleNumber: j['vehicleNumber'] as String?,
         uploadedDocs: ((j['uploadedDocs'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        documents: ((j['documents'] as List?) ?? const []).map((e) => KycDoc.fromJson(e as Map<String, dynamic>)).toList(),
+        profile: OnboardingProfile.fromJson(j['profile'] as Map<String, dynamic>?),
+        canSubmit: j['canSubmit'] == true,
+        payoutSet: j['payoutSet'] == true,
       );
 }
 
-/// KYC lives on the server. Locally we keep only:
-///  - the last known status word (so the router can decide a screen without a network call);
-///  - the private storage keys of files this pilot uploaded (useless without a signed link),
-///    so a re-application after rejection only needs the rejected documents again.
+/// Safe payout summary from the server. The full account number never reaches the app after it is saved.
+class PayoutSummary {
+  const PayoutSummary({required this.set, this.method, this.holderName, this.accountLast4, this.ifsc, this.upiId});
+  final bool set;
+  final String? method;
+  final String? holderName;
+  final String? accountLast4;
+  final String? ifsc;
+  final String? upiId;
+
+  String get label => method == 'upi' ? (upiId ?? 'UPI') : '${ifsc ?? ''} ••••${accountLast4 ?? ''}'.trim();
+
+  factory PayoutSummary.fromJson(Map<String, dynamic>? j) => PayoutSummary(
+        set: j?['set'] == true,
+        method: j?['method'] as String?,
+        holderName: j?['holderName'] as String?,
+        accountLast4: j?['accountLast4'] as String?,
+        ifsc: j?['ifsc'] as String?,
+        upiId: j?['upiId'] as String?,
+      );
+}
+
+/// KYC lives on the server and is saved after every step. Locally we keep only the last known
+/// status word, so the router can pick a screen without a network call.
 class KycRepository {
   KycRepository(this._dio, this._store);
   final Dio _dio;
@@ -69,16 +226,14 @@ class KycRepository {
     'jpeg': 'image/jpeg',
     'png': 'image/png',
     'webp': 'image/webp',
-    'pdf': 'application/pdf',
   };
 
   /// Cached status for routing; refreshed by [fetchStatus].
   Future<String> cachedStatus() async => (await _store.read(statusKey)) ?? 'not_started';
 
-  Future<KycStatus> fetchStatus() async {
+  Future<KycStatus> _read(Future<Response<Map<String, dynamic>>> call) async {
     try {
-      final res = await _dio.get<Map<String, dynamic>>('/pilot/kyc');
-      final s = KycStatus.fromJson(res.data ?? const {});
+      final s = KycStatus.fromJson((await call).data ?? const {});
       await _store.write(statusKey, s.status);
       return s;
     } catch (e) {
@@ -86,9 +241,38 @@ class KycRepository {
     }
   }
 
-  /// Presign (folder "kyc" → server puts it under `kyc/<pilotId>/`), PUT the bytes,
-  /// return the private storage key.
-  Future<String> uploadDocument({required File file}) async {
+  Future<KycStatus> fetchStatus() => _read(_dio.get<Map<String, dynamic>>('/pilot/kyc'));
+
+  Future<List<OpenCity>> cities() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/pilot/onboarding/cities');
+      return ((res.data?['items'] as List?) ?? const []).map((e) => OpenCity.fromJson(e as Map<String, dynamic>)).toList();
+    } catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<KycStatus> saveProfile({
+    required String language,
+    required String citySlug,
+    required String vehicleType,
+    required String name,
+    required String dob,
+    required String gender,
+    String? referralCode,
+  }) =>
+      _read(_dio.put<Map<String, dynamic>>('/pilot/onboarding/profile', data: {
+        'language': language,
+        'citySlug': citySlug,
+        'vehicleType': vehicleType,
+        'name': name,
+        'dob': dob,
+        'gender': gender,
+        if (referralCode != null && referralCode.isNotEmpty) 'referralCode': referralCode,
+      }));
+
+  /// Presign (folder "kyc" → server puts it under `kyc/<pilotId>/`), PUT the bytes, return the private storage key.
+  Future<String> uploadPhoto(File file) async {
     final ext = file.path.split('.').last.toLowerCase();
     final contentType = allowedTypes[ext] ?? 'image/jpeg';
     try {
@@ -104,12 +288,7 @@ class KycRepository {
       await Dio().put<void>(
         uploadUrl,
         data: Stream.fromIterable([bytes]),
-        options: Options(
-          headers: {
-            Headers.contentTypeHeader: contentType,
-            Headers.contentLengthHeader: bytes.length,
-          },
-        ),
+        options: Options(headers: {Headers.contentTypeHeader: contentType, Headers.contentLengthHeader: bytes.length}),
       );
       return key;
     } catch (e) {
@@ -117,25 +296,30 @@ class KycRepository {
     }
   }
 
-  Future<KycStatus> submit({
-    required String name,
-    required String vehicleType,
-    required String vehicleNumber,
-    required Map<String, String> documents,
-  }) async {
+  /// Saves one document on the server the moment it is ready (so nothing is lost if the app closes).
+  Future<KycStatus> saveDocument(String docId, {required String key, String? backKey, Map<String, String>? meta}) =>
+      _read(_dio.put<Map<String, dynamic>>('/pilot/kyc/documents/$docId', data: {
+        'key': key,
+        'backKey': ?backKey,
+        if (meta != null && meta.isNotEmpty) 'meta': meta,
+      }));
+
+  Future<KycStatus> submit() =>
+      _read(_dio.post<Map<String, dynamic>>('/pilot/kyc/submit', data: {'acceptedRules': true}));
+
+  Future<PayoutSummary> payout() async {
     try {
-      final res = await _dio.post<Map<String, dynamic>>(
-        '/pilot/kyc',
-        data: {
-          'name': name,
-          'vehicleType': vehicleType,
-          'vehicleNumber': vehicleNumber,
-          'documents': documents,
-        },
-      );
-      final s = KycStatus.fromJson(res.data ?? const {});
-      await _store.write(statusKey, s.status);
-      return s;
+      final res = await _dio.get<Map<String, dynamic>>('/pilot/payout');
+      return PayoutSummary.fromJson(res.data);
+    } catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<PayoutSummary> savePayout(Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.put<Map<String, dynamic>>('/pilot/payout', data: body);
+      return PayoutSummary.fromJson(res.data);
     } catch (e) {
       throw mapDioError(e);
     }

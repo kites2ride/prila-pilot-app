@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pilot/core/config/bootstrap_provider.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 class UpdatePage extends ConsumerWidget {
@@ -47,7 +47,7 @@ class UpdatePage extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              PrilaGradientButton(label: l10n.updateNow, onPressed: () => _update(ref)),
+              PrilaPrimaryButton(label: l10n.updateNow, onPressed: () => _update(ref)),
               if (!requiredUpdate) ...[
                 const SizedBox(height: 12),
                 TextButton(onPressed: () => context.go('/home'), child: Text(l10n.later)),

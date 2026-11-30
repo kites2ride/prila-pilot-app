@@ -8,25 +8,27 @@ import 'package:go_router/go_router.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/theme/theme_mode_controller.dart';
-import 'package:pilot/core/widgets/fare_chip.dart';
-import 'package:pilot/core/maps/geo.dart';
-import 'package:pilot/features/rides/data/navigation_launcher.dart';
 import 'package:pilot/features/rides/domain/trip_view.dart';
-import 'package:pilot/core/widgets/location_pair_tile.dart';
 import 'package:pilot/core/widgets/prila_bottom_nav.dart';
+import 'package:pilot/core/widgets/prila_brand.dart';
 import 'package:pilot/core/widgets/prila_card.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/core/widgets/settings_tile.dart';
 import 'package:pilot/core/widgets/stat_tile.dart';
 import 'package:pilot/features/auth/data/auth_repository.dart';
+import 'package:pilot/features/home/presentation/incoming_request_view.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
 import 'package:pilot/features/location/location_update_strategy.dart';
 import 'package:pilot/features/money/data/money_repository.dart';
 import 'package:pilot/features/money/presentation/earnings_tab.dart';
 import 'package:pilot/features/money/presentation/reviews_tab.dart';
+import 'package:pilot/core/config/bootstrap_provider.dart';
 import 'package:pilot/features/push/push_bootstrap.dart';
+import 'package:pilot/features/push/topic_subscription.dart';
+import 'package:pilot/features/push/ride_alert_sound.dart';
 import 'package:pilot/features/rides/application/pilot_ride_session.dart';
 import 'package:pilot/features/rides/data/ride_repository.dart';
+import 'package:pilot/features/rides/presentation/ride_status_text.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:pilot/features/push/data/devices_repository.dart';
@@ -50,7 +52,12 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
   @override
   void initState() {
     super.initState();
+    // A city change (new bootstrap) moves the city-topic subscription.
+    ref.listenManual(bootstrapProvider, (_, _) {
+      unawaited(syncCityTopic(ref.read(topicSubscriptionProvider), () => ref.read(bootstrapProvider).valueOrNull?.cityTopic));
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      unawaited(_resumeLocationForActiveRide());
       await bootstrapPush(ref);
       final loc = await Permission.locationWhenInUse.status;
       final notif = await Permission.notification.status;
@@ -69,6 +76,32 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
   void dispose() {
     unawaited(_location?.stop());
     super.dispose();
+  }
+
+  static const _activeRideStatuses = {
+    'pilot_assigned',
+    'pilot_arriving',
+    'pilot_arrived',
+    'in_progress',
+  };
+
+  /// One GPS stream, started if it is not already running. Used for Online *and* for any active
+  /// ride, so the rider keeps seeing the vehicle move even after an app restart or going offline.
+  Future<void> _ensureLocation() async {
+    _location ??= LocationUpdateStrategy(ref.read(pilotRideRepositoryProvider));
+    if (!_location!.running) await _location!.start();
+  }
+
+  /// App reopened mid-ride (killed while the pilot was in Google Maps, etc.): resume streaming.
+  Future<void> _resumeLocationForActiveRide() async {
+    try {
+      final active = await ref.read(pilotRideRepositoryProvider).active();
+      if (active == null || !mounted) return;
+      await _ensureLocation();
+      unawaited(ref.read(pilotOfferProvider.notifier).refresh());
+    } catch (_) {
+      // not signed in yet / offline: the online toggle and the listener below still cover it
+    }
   }
 
   /// Real GPS fix or null. Never a made-up fallback: the server checks this point
@@ -119,8 +152,7 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
       ref.read(pilotOnlineProvider.notifier).state = online;
       if (online) {
         ref.read(pilotOfferProvider.notifier).startPolling();
-        _location ??= LocationUpdateStrategy(ref.read(pilotRideRepositoryProvider));
-        await _location!.start();
+        await _ensureLocation();
       } else {
         ref.read(pilotOfferProvider.notifier).stopPolling();
         await _location?.stop();
@@ -156,6 +188,12 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final online = ref.watch(pilotOnlineProvider);
+    // A ride is active (offer accepted, restored after restart…): make sure GPS is streaming.
+    ref.listen(pilotOfferProvider, (_, next) {
+      if (_activeRideStatuses.contains(next.valueOrNull?['status'])) {
+        unawaited(_ensureLocation());
+      }
+    });
     final pages = [
       _RequestTab(
         online: online,
@@ -165,19 +203,27 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell> {
       const EarningsTab(),
       const ReviewsTab(),
     ];
+    // The capsule stays out of the way while a trip is running (home tab shows the trip card).
+    final rideStatus = ref.watch(pilotOfferProvider).valueOrNull?['status'] as String?;
+    final tripRunning = online &&
+        rideStatus != null &&
+        const {'pilot_assigned', 'pilot_arriving', 'pilot_arrived', 'in_progress'}.contains(rideStatus);
     return Scaffold(
+      extendBody: true,
       body: pages[_index],
-      bottomNavigationBar: PrilaBottomNav(
-        index: _index,
-        onChanged: (i) {
-          if (i == 3) {
-            context.push('/wallet');
-            return;
-          }
-          setState(() => _index = i);
-        },
-        labels: [l10n.requestTab, l10n.earningTab, l10n.reviewTab, l10n.walletTab],
-      ),
+      bottomNavigationBar: (tripRunning || (online && rideStatus == 'searching')) && _index == 0
+          ? null
+          : PrilaBottomNav(
+              index: _index,
+              onChanged: (i) {
+                if (i == 3) {
+                  context.push('/wallet');
+                  return;
+                }
+                setState(() => _index = i);
+              },
+              labels: [l10n.requestTab, l10n.earningTab, l10n.reviewTab, l10n.walletTab],
+            ),
     );
   }
 }
@@ -199,6 +245,15 @@ class _RequestTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
     final offerAsync = ref.watch(pilotOfferProvider);
+    // Ring while a new ride request is waiting; stop once accepted / taken / expired.
+    ref.listen(pilotOfferProvider, (prev, next) {
+      final isNewOffer = next.valueOrNull?['status'] == 'searching';
+      if (isNewOffer) {
+        unawaited(RideAlertSound.instance.start());
+      } else {
+        unawaited(RideAlertSound.instance.stop());
+      }
+    });
     final ride = offerAsync.valueOrNull;
     final status = ride?['status'] as String?;
     final isOffer = status == 'searching';
@@ -214,152 +269,302 @@ class _RequestTab extends ConsumerWidget {
       orElse: () => '—',
     );
 
+    if (online && isOffer && ride != null) {
+      return IncomingRequestView(
+        key: ValueKey(ride['id']),
+        ride: ride,
+        onSkip: () async {
+          final id = ride['id'] as String?;
+          if (id == null) return;
+          try {
+            await ref.read(pilotRideRepositoryProvider).skip(id);
+            await ref.read(pilotOfferProvider.notifier).refresh();
+          } catch (e) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(e is AppFailure ? e.message : e.toString())),
+            );
+          }
+        },
+        // true = accepted (slider stays locked while the trip screen opens); false = failed, retry.
+        onAccept: () async {
+          final id = ride['id'] as String?;
+          if (id == null) return false;
+          try {
+            final accepted = await ref.read(pilotRideRepositoryProvider).accept(
+                  id,
+                  'accept-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 32)}',
+                );
+            await ref.read(pilotOfferProvider.notifier).refresh();
+            final aid = accepted['id'] as String?;
+            if (aid != null && context.mounted) context.push('/ride/$aid');
+            return true;
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(e is AppFailure ? e.message : e.toString())),
+              );
+            }
+            return false;
+          }
+        },
+      );
+    }
+
     return SafeArea(
+      bottom: false,
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, kNavBottomSpace),
         children: [
           Row(
             children: [
-              Text(
-                l10n.appName,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
+              const PrilaWordmark(height: 26),
+              const SizedBox(width: 8),
+              const _PilotPill(),
               const Spacer(),
-              IconButton(onPressed: () => context.push('/account'), icon: const Icon(Icons.person_outline)),
+              _AvatarButton(onTap: () => context.push('/account')),
             ],
           ),
-          Text(l10n.helloPilot),
+          const SizedBox(height: 6),
+          Text(
+            l10n.helloPilot,
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: colors.muted),
+          ),
           const SizedBox(height: 16),
           PrilaCard(
             child: Row(
               children: [
-                Expanded(child: Text(online ? l10n.youAreOnline : l10n.youAreOffline)),
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: online ? colors.pickup : const Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        online ? l10n.youAreOnline : l10n.youAreOffline,
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: colors.primary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        online ? l10n.waitingOffers : l10n.goOnlineHint,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: colors.muted),
+                      ),
+                    ],
+                  ),
+                ),
                 if (toggling)
                   const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
                 else
-                  Switch(value: online, onChanged: onToggle, activeThumbColor: colors.pickup),
+                  Switch(value: online, onChanged: onToggle),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          if (online && isOffer && ride != null)
-            PrilaCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Chip(
-                    label: Text((ride['serviceType'] as String? ?? 'ride').toUpperCase()),
-                    backgroundColor: colors.secondary.withValues(alpha: 0.12),
-                  ),
-                  const SizedBox(height: 8),
-                  LocationPairTile(
-                    pickupLabel: l10n.pickup,
-                    dropLabel: l10n.drop,
-                    pickup: (ride['pickup'] as Map?)?['name']?.toString() ?? l10n.pickup,
-                    drop: (ride['drop'] as Map?)?['name']?.toString() ?? l10n.drop,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      FareChip(amountPaise: (ride['fareTotalPaise'] as num?)?.toInt() ?? 0),
-                      const SizedBox(width: 12),
-                      Expanded(child: _OfferDistances(ride: ride)),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            final id = ride['id'] as String?;
-                            if (id == null) return;
-                            await ref.read(pilotRideRepositoryProvider).skip(id);
-                            await ref.read(pilotOfferProvider.notifier).refresh();
-                          },
-                          child: Text(l10n.skip),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: PrilaGradientButton(
-                          label: l10n.accept,
-                          onPressed: () async {
-                            final id = ride['id'] as String?;
-                            if (id == null) return;
-                            try {
-                              final accepted = await ref.read(pilotRideRepositoryProvider).accept(
-                                    id,
-                                    'accept-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 32)}',
-                                  );
-                              await ref.read(pilotOfferProvider.notifier).refresh();
-                              final aid = accepted['id'] as String?;
-                              if (aid != null && context.mounted) context.push('/ride/$aid');
-                            } catch (e) {
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(e is AppFailure ? e.message : e.toString())),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            )
-          else if (online && isActive && ride != null)
-            PrilaCard(
-              onTap: () {
+          if (online && isActive && ride != null)
+            _ActiveRideCard(
+              ride: ride,
+              onResume: () {
                 final id = ride['id'] as String?;
                 if (id != null) context.push('/ride/$id');
               },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.activeRide, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(status),
-                  TextButton(
-                    onPressed: () {
-                      final id = ride['id'] as String?;
-                      if (id != null) context.push('/ride/$id');
-                    },
-                    child: Text(l10n.continueTrip),
-                  ),
-                ],
-              ),
-            )
-          else if (online)
-            PrilaCard(
-              child: Text(
-                l10n.waitingOffers,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                    ),
-              ),
             ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  label: l10n.todaysEarnings,
-                  value: netLabel,
-                  onTap: () => ref.invalidate(homeTodayEarningsProvider),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: StatTile(
+                    label: l10n.todaysEarnings,
+                    value: netLabel,
+                    onTap: () => ref.invalidate(homeTodayEarningsProvider),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: StatTile(
-                  label: l10n.completedTrips,
-                  value: tripsLabel,
-                  onTap: () => ref.invalidate(homeTodayEarningsProvider),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatTile(
+                    label: l10n.completedTrips,
+                    value: tripsLabel,
+                    onTap: () => ref.invalidate(homeTodayEarningsProvider),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Trip in progress: status in plain words, one big "Resume trip" button.
+class _ActiveRideCard extends StatelessWidget {
+  const _ActiveRideCard({required this.ride, required this.onResume});
+
+  final Map<String, dynamic> ride;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.prilaColors;
+    final pickup = ride['pickup'] is Map ? placeName(ride['pickup'], '') : '';
+    final drop = ride['drop'] is Map ? placeName(ride['drop'], '') : '';
+    final preview = [pickup, drop].where((e) => e.isNotEmpty).join('  →  ');
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onResume,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.primary, width: 1.2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _PulsingDot(color: colors.pickup),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.activeRide.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                      color: colors.pickup,
+                    ),
+                  ),
+                  if (preview.isNotEmpty) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        preview,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: colors.muted),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                formatRideStatus(l10n, ride['status'] as String?),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: colors.primary),
+              ),
+              const SizedBox(height: 14),
+              PrilaPrimaryButton(label: l10n.resumeTrip, height: 46, fontSize: 15, onPressed: onResume),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PulsingDot extends StatefulWidget {
+  const _PulsingDot({required this.color});
+  final Color color;
+
+  @override
+  State<_PulsingDot> createState() => _PulsingDotState();
+}
+
+class _PulsingDotState extends State<_PulsingDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 14,
+      height: 14,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) => Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 8 + 6 * _c.value,
+              height: 8 + 6 * _c.value,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.color.withValues(alpha: 0.35 * (1 - _c.value)),
+              ),
+            ),
+            Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact dark "PILOT" tag next to the wordmark.
+class _PilotPill extends StatelessWidget {
+  const _PilotPill();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.prilaColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        'PILOT',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+          color: colors.onPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+class _AvatarButton extends StatelessWidget {
+  const _AvatarButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.prilaColors;
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).pilotAccount,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.surface,
+            border: Border.all(color: colors.border),
+          ),
+          child: Icon(Icons.person_outline_rounded, size: 22, color: colors.primary),
+        ),
       ),
     );
   }
@@ -406,32 +611,6 @@ class PilotAccountPage extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-
-/// "1.2 km to pickup · Trip 4.3 km" — worked out on the phone, no API call.
-class _OfferDistances extends ConsumerWidget {
-  const _OfferDistances({required this.ride});
-  final Map<String, dynamic> ride;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final me = ref.watch(pilotPositionProvider).valueOrNull;
-    final pickup = placeLatLng(ride['pickup']);
-    final parts = <String>[
-      if (me != null && pickup != null) l10n.distanceToPickup(formatDistance(Geo.distanceM(me, pickup))),
-      if (ride['distanceM'] is num) l10n.tripDistance(formatDistance((ride['distanceM'] as num).toDouble())),
-    ];
-    if (parts.isEmpty) return const SizedBox.shrink();
-    return Text(
-      parts.join('  ·  '),
-      maxLines: 2,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: .7),
-          ),
     );
   }
 }

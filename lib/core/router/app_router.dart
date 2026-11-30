@@ -11,7 +11,13 @@ import 'package:pilot/features/gates/presentation/maintenance_page.dart';
 import 'package:pilot/features/gates/presentation/update_page.dart';
 import 'package:pilot/features/home/presentation/pilot_home_shell.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
+import 'package:pilot/features/kyc/presentation/doc_capture_page.dart';
 import 'package:pilot/features/kyc/presentation/kyc_page.dart';
+import 'package:pilot/features/kyc/presentation/payout_page.dart';
+import 'package:pilot/features/kyc/presentation/rules_page.dart';
+import 'package:pilot/features/onboarding/presentation/details_page.dart';
+import 'package:pilot/features/onboarding/presentation/language_page.dart';
+import 'package:pilot/core/locale/locale_controller.dart';
 import 'package:pilot/features/kyc/presentation/kyc_review_page.dart';
 import 'package:pilot/features/onboarding/presentation/permissions_page.dart';
 import 'package:pilot/features/money/presentation/wallet_page.dart';
@@ -40,7 +46,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(path: '/language', builder: (_, __) => const LanguagePage()),
+      GoRoute(path: '/onboarding/details', builder: (_, __) => const DetailsPage()),
       GoRoute(path: '/kyc', builder: (_, __) => const KycPage()),
+      GoRoute(path: '/kyc/doc/:id', builder: (_, state) => DocCapturePage(docId: state.pathParameters['id']!)),
+      GoRoute(path: '/kyc/rules', builder: (_, __) => const RulesPage()),
+      GoRoute(path: '/payout', builder: (_, __) => const PayoutPage()),
       GoRoute(path: '/kyc-review', builder: (_, __) => const KycReviewPage()),
       GoRoute(path: '/home', builder: (_, __) => const PilotHomeShell()),
       GoRoute(
@@ -74,7 +85,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Last status from GET /pilot/kyc (refreshed on splash, KYC screens and go-online errors).
       final kyc = await ref.read(kycRepositoryProvider).cachedStatus();
 
-      if (perms != '1' && loc != '/permissions') return '/permissions';
+      // First launch: pick a language before anything else.
+      final language = await store.read(languageStoreKey);
+      if (language == null && loc != '/language') return '/language';
+      if (language != null && loc == '/language' && perms == '1') return null;
+
+      if (perms != '1' && loc != '/permissions' && loc != '/language') return '/permissions';
       if (perms == '1' && !authed && loc != '/login' && loc != '/otp') return '/login';
       if (authed && (loc == '/login' || loc == '/otp' || loc == '/permissions')) {
         if (kyc == 'approved') return '/home';

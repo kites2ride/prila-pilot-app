@@ -10,8 +10,9 @@ import 'package:pilot/core/maps/map_markers.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
 import 'package:pilot/core/widgets/otp_boxes.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/core/widgets/prila_map.dart';
+import 'package:pilot/core/widgets/prila_slide_button.dart';
 import 'package:pilot/features/rides/application/pilot_ride_session.dart';
 import 'package:pilot/features/rides/data/navigation_launcher.dart';
 import 'package:pilot/features/rides/data/ride_repository.dart';
@@ -33,10 +34,13 @@ class ActiveRidePage extends ConsumerStatefulWidget {
 class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   var _busy = false;
   var _loadFailed = false;
+  var _leaving = false; // rider cancelled: already heading home
   var _otp = '';
   var _otpKey = 0;
   var _userMovedMap = false;
   var _fitting = false;
+  var _settling = false; // rider dropped: showing the fare settlement
+  var _rating = 0; // 0 = not rated
   var _cashTicked = false; // parcel paid at pickup: "I collected ₹X"
   Map<String, dynamic>? _ride;
   GoogleMapController? _map;
@@ -52,7 +56,9 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   Future<void> _load() async {
     setState(() => _loadFailed = false);
     try {
-      final ride = await ref.read(pilotRideRepositoryProvider).get(widget.rideId);
+      final ride = await ref
+          .read(pilotRideRepositoryProvider)
+          .get(widget.rideId);
       if (mounted) _setRide(ride);
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);
@@ -64,35 +70,61 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     final poly = ride['routePolyline'] as String?;
     if (poly != _routeFor) {
       _routeFor = poly;
-      _route = (poly == null || poly.isEmpty) ? const [] : Geo.decodePolyline(poly);
+      _route = (poly == null || poly.isEmpty)
+          ? const []
+          : Geo.decodePolyline(poly);
     }
-    setState(() => _ride = ride);
+    setState(() {
+      _ride = ride;
+      if (TripStage.fromStatus(ride['status'] as String?) != TripStage.onTrip)
+        _settling = false;
+    });
     if (TripStage.fromStatus(ride['status'] as String?) != before) {
       _userMovedMap = false;
       WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
     }
   }
 
-  Future<void> _run(Future<Map<String, dynamic>> Function() action) async {
+  /// Runs a ride action. Returns true when it worked, false when it failed (error already shown).
+  Future<bool> _run(Future<Map<String, dynamic>> Function() action) async {
     setState(() => _busy = true);
     try {
       final ride = await action();
-      if (!mounted) return;
+      if (!mounted) return true;
       _setRide(ride);
       unawaited(ref.read(pilotOfferProvider.notifier).refresh());
       final status = ride['status'] as String?;
-      if ((status == 'completed' || status == 'paid') && mounted) context.go('/home');
+      if ((status == 'completed' || status == 'paid') && mounted)
+        context.go('/home');
+      return true;
     } catch (e) {
-      if (!mounted) return;
-      if (TripStage.fromStatus(_ride?['status'] as String?) == TripStage.atPickup) {
+      if (!mounted) return false;
+      // 409 = the ride moved on without us (already started / completed / cancelled): show the real state.
+      if (e is AppFailure && e.statusCode == 409) unawaited(_resync());
+      if (TripStage.fromStatus(_ride?['status'] as String?) ==
+          TripStage.atPickup) {
         setState(() {
           _otp = '';
           _otpKey++; // wrong OTP → clear the boxes for a fresh try
         });
       }
       _snack(_errorText(e));
+      return false;
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Re-reads the ride after a 409 so the pilot is never stuck on a stale screen.
+  Future<void> _resync() async {
+    try {
+      final ride = await ref.read(pilotRideRepositoryProvider).get(widget.rideId);
+      if (!mounted) return;
+      _setRide(ride);
+      final status = ride['status'] as String?;
+      if (status == 'completed' || status == 'paid') context.go('/home');
+    } catch (_) {
+      // Still offline: the 2 s poll keeps trying.
     }
   }
 
@@ -122,11 +154,17 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     final (code, text) = picked;
     setState(() => _busy = true);
     try {
-      await ref.read(pilotRideRepositoryProvider).cancel(widget.rideId, code, reasonText: text);
+      await ref
+          .read(pilotRideRepositoryProvider)
+          .cancel(widget.rideId, code, reasonText: text);
       unawaited(ref.read(pilotOfferProvider.notifier).refresh());
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      _snack(code == CancelReason.senderRefusedPayment ? l10n.parcelCancelled : l10n.rideCancelledReassign);
+      _snack(
+        code == CancelReason.senderRefusedPayment
+            ? l10n.parcelCancelled
+            : l10n.rideCancelledReassign,
+      );
       context.go('/home');
     } catch (e) {
       if (mounted) _snack(_errorText(e));
@@ -138,12 +176,19 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   Future<void> _callSender() async {
     final l10n = AppLocalizations.of(context);
     try {
-      final phone = await ref.read(pilotRideRepositoryProvider).senderPhone(widget.rideId);
+      final phone = await ref
+          .read(pilotRideRepositoryProvider)
+          .senderPhone(widget.rideId);
       final ok = await launchUrl(Uri(scheme: 'tel', path: phone));
       if (!ok && mounted) _snack(l10n.callFailed);
     } catch (e) {
       if (mounted) _snack(e is AppFailure ? _errorText(e) : l10n.callFailed);
     }
+  }
+
+  Future<void> _sos() async {
+    final ok = await launchUrl(Uri(scheme: 'tel', path: '112'));
+    if (!ok && mounted) _snack(AppLocalizations.of(context).callFailed);
   }
 
   Future<void> _receiverDidntPay() async {
@@ -154,14 +199,22 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
         title: Text(l10n.receiverDidntPay),
         content: Text(l10n.receiverDidntPayConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel)),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.completeWithoutCash)),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.completeWithoutCash),
+          ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     await _run(
-      () => ref.read(pilotRideRepositoryProvider).complete(
+      () => ref
+          .read(pilotRideRepositoryProvider)
+          .complete(
             widget.rideId,
             collectedCash: false,
             notCollectedReason: 'receiver_refused',
@@ -169,10 +222,9 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     );
   }
 
-  void _snack(String text) =>
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text)));
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
 
   // ── Map helpers ────────────────────────────────────────────────────────────
 
@@ -186,7 +238,9 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     final pts = <LatLng>[];
     if (me != null) pts.add(me);
     if (_stage.headsToDrop) {
-      pts.addAll(_route.isNotEmpty ? _route : [_pickup, _drop].whereType<LatLng>());
+      pts.addAll(
+        _route.isNotEmpty ? _route : [_pickup, _drop].whereType<LatLng>(),
+      );
     } else if (_pickup != null) {
       pts.add(_pickup!);
     }
@@ -201,7 +255,9 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     _fitting = true;
     try {
       await map.animateCamera(
-        pts.length == 1 ? CameraUpdate.newLatLngZoom(pts.first, 16) : CameraUpdate.newLatLngBounds(Geo.bounds(pts), 56),
+        pts.length == 1
+            ? CameraUpdate.newLatLngZoom(pts.first, 16)
+            : CameraUpdate.newLatLngBounds(Geo.bounds(pts), 56),
       );
     } catch (_) {
       // Map not laid out yet — the next stage change / recenter tap fits again.
@@ -214,7 +270,10 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   Future<void> _navigate() async {
     final to = _target;
     if (to == null) return;
-    final ok = await openNavigation(to, twoWheeler: isTwoWheeler(_ride?['serviceType'] as String?));
+    final ok = await openNavigation(
+      to,
+      twoWheeler: isTwoWheeler(_ride?['serviceType'] as String?),
+    );
     if (!ok && mounted) _snack(AppLocalizations.of(context).mapsAppMissing);
   }
 
@@ -228,20 +287,43 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     // Keep the screen in sync with the 2 s active-ride poll (e.g. rider cancels).
     ref.listen(pilotOfferProvider, (_, next) {
       final r = next.valueOrNull;
-      if (r != null && r['id'] == widget.rideId && r['status'] != _ride?['status'] && !_busy) {
+      if (r != null &&
+          r['id'] == widget.rideId &&
+          r['status'] != _ride?['status'] &&
+          !_busy) {
         _setRide(r);
+      }
+      // A confirmed "no ride" reply (200) while this trip was still running means the rider cancelled.
+      // A failed poll never gets here: it keeps the previous value.
+      final done = const {'completed', 'paid', 'cancelled'}.contains(_ride?['status']);
+      if (r == null &&
+          next.hasValue &&
+          !next.hasError &&
+          ref.read(pilotOfferProvider.notifier).confirmedEmpty &&
+          _ride != null &&
+          !done &&
+          !_busy &&
+          !_settling &&
+          !_leaving) {
+        _leaving = true;
+        _snack(l10n.rideCancelledByRider);
+        context.go('/home');
       }
     });
     final me = ref.watch(pilotPositionProvider).valueOrNull;
     final frame = _framePoints(me);
     final first = frame.isEmpty ? null : frame.first;
     final icons = ref
-        .watch(mapMarkerIconsProvider(MarkerPalette(
-          dpr: MediaQuery.devicePixelRatioOf(context),
-          pickup: colors.pickup,
-          drop: colors.drop,
-          pilot: colors.primary,
-        )))
+        .watch(
+          mapMarkerIconsProvider(
+            MarkerPalette(
+              dpr: MediaQuery.devicePixelRatioOf(context),
+              pickup: colors.pickup,
+              drop: colors.drop,
+              pilot: colors.primary,
+            ),
+          ),
+        )
         .valueOrNull;
 
     if (_ride == null) {
@@ -255,19 +337,52 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
 
     final stage = _stage;
     final markers = <Marker>{
+      // Own pilot marker instead of the native blue dot, whose accuracy halo can fill the screen.
+      if (icons != null && me != null)
+        Marker(
+          markerId: const MarkerId('me'),
+          position: me,
+          icon: icons.pilot,
+          anchor: const Offset(.5, .5),
+          flat: true,
+          zIndexInt: 2,
+        ),
       if (icons != null && _pickup != null && !stage.headsToDrop)
-        Marker(markerId: const MarkerId('pickup'), position: _pickup!, icon: icons.pickup, anchor: const Offset(.5, 1)),
+        Marker(
+          markerId: const MarkerId('pickup'),
+          position: _pickup!,
+          icon: icons.pickup,
+          anchor: const Offset(.5, 1),
+        ),
       if (icons != null && _drop != null && stage.headsToDrop)
-        Marker(markerId: const MarkerId('drop'), position: _drop!, icon: icons.drop, anchor: const Offset(.5, 1)),
+        Marker(
+          markerId: const MarkerId('drop'),
+          position: _drop!,
+          icon: icons.drop,
+          anchor: const Offset(.5, 1),
+        ),
     };
     final polylines = <Polyline>{
       if (stage.headsToDrop && _route.length > 1)
-        Polyline(polylineId: const PolylineId('route'), points: _route, color: colors.primary, width: 5)
+        Polyline(
+          polylineId: const PolylineId('route'),
+          points: _route,
+          color: colors.primary,
+          width: 5,
+        )
       else if (stage.headsToDrop && _pickup != null && _drop != null)
         Polyline(
           polylineId: const PolylineId('route'),
           points: [_pickup!, _drop!],
           color: colors.primary.withValues(alpha: .7),
+          width: 4,
+          patterns: [PatternItem.dash(18), PatternItem.gap(12)],
+        )
+      else if (!stage.headsToDrop && me != null && _pickup != null)
+        Polyline(
+          polylineId: const PolylineId('to-pickup'),
+          points: [me, _pickup!],
+          color: colors.primary.withValues(alpha: .75),
           width: 4,
           patterns: [PatternItem.dash(18), PatternItem.gap(12)],
         ),
@@ -277,37 +392,52 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
       body: Column(
         children: [
           Expanded(
+            // expand: the recenter button's SafeArea is the only non-positioned child, so without
+            // this the Stack shrinks to that button's width (the "narrow strip" map).
             child: Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
               children: [
-                PrilaMap(
-                  initialTarget: first ?? kLaunchCityCenter,
-                  markers: markers,
-                  polylines: polylines,
-                  myLocationEnabled: me != null,
-                  onMapCreated: (c) {
-                    _map = c;
-                    Future.delayed(const Duration(milliseconds: 300), _fit);
-                  },
-                  onCameraMoveStarted: () {
-                    // A camera move we didn't start ourselves = the pilot panned the map.
-                    if (_map != null && !_fitting && !_userMovedMap) setState(() => _userMovedMap = true);
-                  },
+                // The map runs 24px under the sheet's rounded corners; its padding keeps the
+                // Google watermark and zoom UI clear of the sheet.
+                // Fill the slot exactly: an overflowing platform view can render at a stale, narrow size.
+                Positioned.fill(
+                  child: PrilaMap(
+                    initialTarget: first ?? kLaunchCityCenter,
+                    markers: markers,
+                    polylines: polylines,
+                    padding: const EdgeInsets.only(bottom: 32),
+                    myLocationEnabled: false,
+                    onMapCreated: (c) {
+                      _map = c;
+                      Future.delayed(const Duration(milliseconds: 300), _fit);
+                    },
+                    onCameraMoveStarted: () {
+                      // A camera move we didn't start ourselves = the pilot panned the map.
+                      if (_map != null && !_fitting && !_userMovedMap)
+                        setState(() => _userMovedMap = true);
+                    },
+                  ),
                 ),
+                // Recenter instead of a back arrow: one stray tap must not drop a live trip screen.
                 SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: _MapButton(
-                      icon: Icons.arrow_back,
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                      onTap: () => context.canPop() ? context.pop() : context.go('/home'),
+                      icon: Icons.my_location_rounded,
+                      tooltip: l10n.showWholeRoute,
+                      onTap: _fit,
                     ),
                   ),
                 ),
-                if (_userMovedMap)
+                if (!_settling)
                   Positioned(
                     right: 12,
                     bottom: 12,
-                    child: _MapButton(icon: Icons.my_location, tooltip: l10n.showWholeRoute, onTap: _fit),
+                    child: _NavigatePill(
+                      label: l10n.navigate,
+                      onTap: _target == null ? null : _navigate,
+                    ),
                   ),
               ],
             ),
@@ -322,23 +452,51 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
             fareText: _fareText,
             cashTicked: _cashTicked,
             onCashTicked: (v) => setState(() => _cashTicked = v),
-            onCancel: cancelReasonsFor(stage, _ride).isEmpty || _busy ? null : _cancel,
+            onCancel: cancelReasonsFor(stage, _ride).isEmpty || _busy
+                ? null
+                : _cancel,
             onCallSender: canCallSender(stage, _ride) ? _callSender : null,
             onReceiverDidntPay: _busy ? null : _receiverDidntPay,
-            onNavigate: _navigate,
             onOtpChanged: (v) => setState(() => _otp = v),
-            onArrived: () => _run(() => ref.read(pilotRideRepositoryProvider).arrived(widget.rideId)),
+            onArrived: () => _run(
+              () =>
+                  ref.read(pilotRideRepositoryProvider).arrived(widget.rideId),
+            ),
             onStart: () => _run(
-              () => ref.read(pilotRideRepositoryProvider).start(
+              () => ref
+                  .read(pilotRideRepositoryProvider)
+                  .start(
                     widget.rideId,
                     _otp,
                     cashCollected: paysAtPickup(_ride) ? _cashTicked : null,
                   ),
             ),
-            onComplete: () => _run(
-              () => ref.read(pilotRideRepositoryProvider).complete(widget.rideId, collectedCash: true),
-            ),
-            onDone: () => context.go('/home'),
+            settling: _settling,
+            // Slide to Complete Ride only opens the settlement; the server call waits for "Done",
+            // after the pilot has really collected the cash.
+            onSettle: () async {
+              setState(() => _settling = true);
+              return true;
+            },
+            rating: _rating,
+            onRating: (v) => setState(() => _rating = v),
+            onSos: _sos,
+            onDone: () => _run(() async {
+              final repo = ref.read(pilotRideRepositoryProvider);
+              final ride = await repo.complete(
+                widget.rideId,
+                collectedCash: true,
+              );
+              if (_rating > 0) {
+                try {
+                  await repo.rate(widget.rideId, _rating);
+                } catch (_) {
+                  // The ride is already completed; a missed rating must not block the pilot.
+                }
+              }
+              return ride;
+            }),
+            onExit: () => context.go('/home'),
           ),
         ],
       ),
@@ -360,12 +518,16 @@ class _TripPanel extends StatelessWidget {
     required this.onCancel,
     required this.onCallSender,
     required this.onReceiverDidntPay,
-    required this.onNavigate,
     required this.onOtpChanged,
     required this.onArrived,
     required this.onStart,
-    required this.onComplete,
+    required this.settling,
+    required this.onSettle,
+    required this.rating,
+    required this.onRating,
+    required this.onSos,
     required this.onDone,
+    required this.onExit,
   });
 
   final TripStage stage;
@@ -380,141 +542,270 @@ class _TripPanel extends StatelessWidget {
   final VoidCallback? onCancel;
   final VoidCallback? onCallSender;
   final VoidCallback? onReceiverDidntPay;
-  final VoidCallback onNavigate;
   final ValueChanged<String> onOtpChanged;
-  final VoidCallback onArrived;
+
+  /// Slide to Arrive: true = server accepted, false = failed (slider resets).
+  final Future<bool> Function() onArrived;
   final VoidCallback onStart;
-  final VoidCallback onComplete;
+
+  /// On trip, rider dropped: showing the fare settlement instead of the drop view.
+  final bool settling;
+
+  /// Slide to Complete Ride: opens the settlement view (the server call happens on Done).
+  final Future<bool> Function() onSettle;
+  final int rating;
+  final ValueChanged<int> onRating;
+  final VoidCallback onSos;
+
+  /// Settlement "Done": completes the ride with the cash flag, then sends the rating.
   final VoidCallback onDone;
+
+  /// Leaves a finished / cancelled ride.
+  final VoidCallback onExit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.color?.withValues(alpha: .65);
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     final toDrop = stage.headsToDrop;
     final place = toDrop ? ride['drop'] : ride['pickup'];
     final placePoint = placeLatLng(place);
     final name = placeName(place, toDrop ? l10n.drop : l10n.pickup);
-    final address = place is Map ? place['address']?.toString() : null;
+    final address = place is Map
+        ? cleanAddress(place['address']?.toString())
+        : null;
     final isCash = (ride['paymentMethod'] as String? ?? 'cash') == 'cash';
     final payLine = paymentLineFor(stage, ride);
-    final parcel = isParcel(ride);
+    final settle = settling && stage == TripStage.onTrip;
+    final promoPaise =
+        ((ride['fare'] is Map ? (ride['fare'] as Map)['discountPaise'] : null)
+                as num?)
+            ?.toInt() ??
+        0;
 
     String? distanceLine;
     if (stage == TripStage.toPickup && me != null && placePoint != null) {
-      distanceLine = l10n.distanceToPickup(formatDistance(Geo.distanceM(me!, placePoint)));
-    } else if (toDrop && ride['distanceM'] is num) {
-      distanceLine = l10n.tripDistance(formatDistance((ride['distanceM'] as num).toDouble()));
+      distanceLine = l10n.distanceToPickup(
+        formatDistance(Geo.distanceM(me!, placePoint)),
+      );
     }
 
-    final (headline, accent) = switch (stage) {
-      TripStage.toPickup => (l10n.goToPickup, colors.pickup),
-      TripStage.atPickup => (l10n.askRiderOtp, colors.pickup),
-      TripStage.onTrip => (l10n.dropRider, colors.drop),
-      TripStage.done => (ride['status']?.toString() ?? '', colors.primary),
+    final headline = switch (stage) {
+      TripStage.toPickup => l10n.goToPickup,
+      TripStage.atPickup => l10n.askRiderOtp,
+      TripStage.onTrip => l10n.dropRider,
+      TripStage.done => ride['status']?.toString() ?? '',
     };
 
-    return Material(
-      color: colors.surface,
-      elevation: 12,
-      shadowColor: Colors.black26,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    final moneyNote = payLine == PaymentLine.paidAtPickup
+        ? Text(
+            l10n.paidAtPickup,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: colors.pickup,
+            ),
+          )
+        : isCash
+        ? Text(
+            l10n.cash,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: colors.muted,
+            ),
+          )
+        : const SizedBox.shrink();
+
+    final screenH = MediaQuery.sizeOf(context).height;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border.all(color: colors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      // Never taller than the screen allows once the keyboard is up; scrolls instead of overflowing.
+      constraints: BoxConstraints(maxHeight: screenH * 0.72),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 1. What to do now
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(
-                    child: Text(headline, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: dark
+                        ? const Color(0xFF3A3A3C)
+                        : const Color(0xFFCBD5E1),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  if (distanceLine != null) Text(distanceLine, style: text.bodyMedium?.copyWith(color: muted)),
-                ],
+                ),
               ),
-              if (stage != TripStage.done) ...[
-                const SizedBox(height: 14),
-                // 2. Where
+              const SizedBox(height: 14),
+              if (settle)
+                _SettlementBody(
+                  fareText: fareText,
+                  payLine: payLine,
+                  promoPaise: promoPaise,
+                  rating: rating,
+                  onRating: onRating,
+                  busy: busy,
+                  onDone: onDone,
+                  onReceiverDidntPay: onReceiverDidntPay,
+                )
+              else ...[
+                // 1. What to do now
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          shape: toDrop ? BoxShape.rectangle : BoxShape.circle,
-                          borderRadius: toDrop ? BorderRadius.circular(2) : null,
+                    Expanded(
+                      child: Text(
+                        headline,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: colors.primary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                          if (address != null && address.isNotEmpty && address != name)
-                            Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: muted)),
-                        ],
+                    if (stage == TripStage.atPickup)
+                      _WaitTimer(since: _arrivedAt(ride))
+                    else if (stage == TripStage.onTrip)
+                      _EtaPill(text: _dropEta(l10n))
+                    else if (distanceLine != null)
+                      Text(
+                        distanceLine,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: colors.muted,
+                        ),
                       ),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                // 3. Navigate + fare
-                Row(
-                  children: [
-                    if (stage != TripStage.atPickup)
+                const SizedBox(height: 14),
+                // 2. Who / where
+                if (stage == TripStage.toPickup || stage == TripStage.atPickup)
+                  _RiderFareCard(
+                    name: _riderName(ride) ?? l10n.riderFallback,
+                    address: (address != null && address.isNotEmpty)
+                        ? address
+                        : name,
+                    fareText: fareText,
+                    moneyNote: moneyNote,
+                    onCall: onCallSender,
+                  )
+                else if (stage == TripStage.onTrip)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: colors.drop,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: SizedBox(
-                          height: 52,
-                          child: OutlinedButton.icon(
-                            onPressed: placePoint == null ? null : onNavigate,
-                            icon: const Icon(Icons.navigation_rounded),
-                            label: Text(l10n.navigate, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: colors.primary,
+                              ),
+                            ),
+                            if (address != null &&
+                                address.isNotEmpty &&
+                                address != name)
+                              Text(
+                                address,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: colors.muted,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Semantics(
+                        button: true,
+                        label: l10n.sos,
+                        child: InkWell(
+                          onTap: onSos,
+                          customBorder: const CircleBorder(),
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: colors.danger.withValues(
+                                alpha: dark ? 0.22 : 0.12,
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                l10n.sos,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.danger,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      )
-                    else
-                      const Spacer(),
-                    const SizedBox(width: 16),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(fareText, style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                        if (payLine == PaymentLine.paidAtPickup)
-                          Text(l10n.paidAtPickup, style: text.bodySmall?.copyWith(color: colors.pickup, fontWeight: FontWeight.w600))
-                        else if (isCash)
-                          Text(l10n.cash, style: text.bodySmall?.copyWith(color: muted)),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: 16),
-              ],
-              // 4. The one action for this stage
-              switch (stage) {
-                TripStage.toPickup => PrilaGradientButton(label: l10n.iveArrived, loading: busy, onPressed: busy ? null : onArrived),
-                TripStage.atPickup => Column(
+                // 3. The one action for this stage
+                switch (stage) {
+                  TripStage.toPickup => PrilaSlideButton(
+                    label: l10n.slideToArrive,
+                    trackColor: colors.pickup,
+                    onSlideComplete: onArrived,
+                  ),
+                  TripStage.atPickup => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(l10n.enterRideOtp, style: text.bodyMedium?.copyWith(color: muted)),
-                      const SizedBox(height: 8),
+                      Text(
+                        l10n.enterRideOtp,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: colors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       OtpBoxes(
                         key: ValueKey('otp-$otpKey'),
                         length: 4,
@@ -525,91 +816,82 @@ class _TripPanel extends StatelessWidget {
                         const SizedBox(height: 14),
                         Text(
                           l10n.collectFromSender(fareText),
-                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: colors.primary,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         CheckboxListTile(
                           value: cashTicked,
-                          onChanged: busy ? null : (v) => onCashTicked(v ?? false),
-                          title: Text(l10n.iCollectedAmount(fareText), style: const TextStyle(fontWeight: FontWeight.w600)),
+                          onChanged: busy
+                              ? null
+                              : (v) => onCashTicked(v ?? false),
+                          title: Text(
+                            l10n.iCollectedAmount(fareText),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
                           dense: false,
                         ),
                       ],
                       const SizedBox(height: 16),
-                      PrilaGradientButton(
+                      PrilaPrimaryButton(
                         label: l10n.startTrip,
                         loading: busy,
-                        onPressed: busy ||
+                        onPressed:
+                            busy ||
                                 otp.length != 4 ||
-                                (payLine == PaymentLine.collectFromSender && !cashTicked)
+                                (payLine == PaymentLine.collectFromSender &&
+                                    !cashTicked)
                             ? null
                             : onStart,
                       ),
                     ],
                   ),
-                TripStage.onTrip => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (payLine == PaymentLine.collectAtEnd || payLine == PaymentLine.collectFromReceiver) ...[
-                        Text(
-                          payLine == PaymentLine.collectFromReceiver
-                              ? l10n.collectFromReceiver(fareText)
-                              : l10n.collectCash(fareText),
-                          textAlign: TextAlign.center,
-                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                      PrilaGradientButton(
-                        label: parcel ? l10n.completeDelivery : l10n.completeTrip,
-                        loading: busy,
-                        onPressed: busy ? null : onComplete,
-                      ),
-                      if (payLine == PaymentLine.collectFromReceiver) ...[
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 48,
-                          child: OutlinedButton(
-                            onPressed: busy ? null : onReceiverDidntPay,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: colors.danger,
-                              side: BorderSide(color: colors.danger.withValues(alpha: .5)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            child: Text(l10n.receiverDidntPay, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          ),
-                        ),
-                      ],
-                    ],
+                  // Ink track: navy in light mode, white in dark mode (thumb and text flip with it).
+                  TripStage.onTrip => PrilaSlideButton(
+                    label: l10n.slideToComplete,
+                    trackColor: colors.primary,
+                    onSlideComplete: onSettle,
                   ),
-                TripStage.done => Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: PrilaGradientButton(label: l10n.continueCta, onPressed: onDone),
+                  TripStage.done => PrilaPrimaryButton(
+                    label: l10n.continueCta,
+                    onPressed: onExit,
                   ),
-              },
-              // 5. Secondary actions — small, out of the way of the main button.
-              if (onCallSender != null || onCancel != null) ...[
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    if (onCallSender != null)
-                      TextButton.icon(
-                        onPressed: onCallSender,
-                        icon: const Icon(Icons.call_outlined, size: 20),
-                        label: Text(l10n.callSender),
-                        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                },
+                // 4. Secondary actions: small, centred, clear of the main control.
+                if (stage == TripStage.onTrip && onCallSender != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: TextButton.icon(
+                      onPressed: onCallSender,
+                      icon: const Icon(Icons.call_outlined, size: 20),
+                      label: Text(l10n.callSender),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        foregroundColor: colors.secondary,
                       ),
-                    const Spacer(),
-                    if (onCancel != null)
-                      TextButton(
-                        onPressed: onCancel,
-                        style: TextButton.styleFrom(foregroundColor: colors.danger, minimumSize: const Size(48, 48)),
-                        child: Text(l10n.cancelRide),
+                    ),
+                  ),
+                if (onCancel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: TextButton(
+                      onPressed: onCancel,
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.danger,
+                        minimumSize: const Size.fromHeight(48),
+                        textStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                  ],
-                ),
+                      child: Text(l10n.cancelRide),
+                    ),
+                  ),
               ],
             ],
           ),
@@ -617,10 +899,393 @@ class _TripPanel extends StatelessWidget {
       ),
     );
   }
+
+  /// "6 min • 1.2 km" to the drop, from the pilot's live position. The time scales the trip's
+  /// estimated duration by how much straight-line distance is left, so it is an estimate.
+  String? _dropEta(AppLocalizations l10n) {
+    final here = me;
+    final drop = placeLatLng(ride['drop']);
+    final pickup = placeLatLng(ride['pickup']);
+    if (here == null || drop == null) return null;
+    final remain = Geo.distanceM(here, drop);
+    final km = formatDistance(remain);
+    final dur = (ride['durationSec'] as num?)?.toDouble();
+    if (dur == null || pickup == null) return km;
+    final full = Geo.distanceM(pickup, drop);
+    if (full < 50) return km;
+    final minutes = (dur * (remain / full).clamp(0.0, 1.0) / 60).ceil().clamp(
+      1,
+      999,
+    );
+    return '${l10n.etaMinutes(minutes)} • $km';
+  }
+
+  /// Rider's first name when the server sends one; the caller falls back to "Prila Rider".
+  static String? _riderName(Map<String, dynamic> ride) {
+    final rider = ride['rider'];
+    final raw = (rider is Map ? rider['name'] : null) ?? ride['riderName'];
+    final name = raw?.toString().trim();
+    return (name == null || name.isEmpty) ? null : name;
+  }
+
+  /// When the pilot marked "arrived" (from the ride timeline), if present.
+  static DateTime? _arrivedAt(Map<String, dynamic> ride) {
+    final tl = ride['timeline'];
+    if (tl is! List) return null;
+    for (final e in tl.reversed) {
+      if (e is Map && e['to'] == 'pilot_arrived') {
+        final at = DateTime.tryParse(e['at']?.toString() ?? '');
+        if (at != null) return at.toLocal();
+      }
+    }
+    return null;
+  }
+}
+
+/// Rider name + optional Call + pickup address on the left, fare and payment on the right.
+class _RiderFareCard extends StatelessWidget {
+  const _RiderFareCard({
+    required this.name,
+    required this.address,
+    required this.fareText,
+    required this.moneyNote,
+    required this.onCall,
+  });
+
+  final String name;
+  final String address;
+  final String fareText;
+  final Widget moneyNote;
+  final VoidCallback? onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.prilaColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF1C1C1E) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  address,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: colors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (onCall != null) ...[
+            const SizedBox(width: 10),
+            Semantics(
+              button: true,
+              label: l10n.call,
+              child: InkWell(
+                onTap: onCall,
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: dark
+                        ? colors.pickup.withValues(alpha: 0.18)
+                        : const Color(0xFFDCFCE7),
+                  ),
+                  child: Icon(
+                    Icons.call_rounded,
+                    size: 18,
+                    color: colors.pickup,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                fareText,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: colors.primary,
+                  fontFeatures: PrilaTheme.tabular,
+                ),
+              ),
+              moneyNote,
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EtaPill extends StatelessWidget {
+  const _EtaPill({required this.text});
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text == null) return const SizedBox.shrink();
+    final colors = context.prilaColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: colors.subtle,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text!,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: colors.primary,
+          fontFeatures: PrilaTheme.tabular,
+        ),
+      ),
+    );
+  }
+}
+
+/// Fare settlement: what to collect, optional promo note, rate the rider, finish.
+/// Nothing has been sent to the server yet: "Done" completes the ride (with the cash flag the
+/// pilot just confirmed) and then submits the rating, which the server only accepts afterwards.
+class _SettlementBody extends StatelessWidget {
+  const _SettlementBody({
+    required this.fareText,
+    required this.payLine,
+    required this.promoPaise,
+    required this.rating,
+    required this.onRating,
+    required this.busy,
+    required this.onDone,
+    required this.onReceiverDidntPay,
+  });
+
+  final String fareText;
+  final PaymentLine payLine;
+  final int promoPaise;
+  final int rating;
+  final ValueChanged<int> onRating;
+  final bool busy;
+  final VoidCallback onDone;
+  final VoidCallback? onReceiverDidntPay;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.prilaColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final cashDue =
+        payLine == PaymentLine.collectAtEnd ||
+        payLine == PaymentLine.collectFromReceiver;
+    final title = switch (payLine) {
+      PaymentLine.collectFromReceiver => l10n.collectFromReceiver(fareText),
+      PaymentLine.collectAtEnd => l10n.collectCashBig(fareText),
+      _ => l10n.tripCompleteTitle,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+            color: colors.primary,
+            fontFeatures: PrilaTheme.tabular,
+          ),
+        ),
+        if (payLine == PaymentLine.paidAtPickup) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.paidAtPickup,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: colors.pickup,
+            ),
+          ),
+        ],
+        if (promoPaise > 0) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: dark
+                  ? colors.pickup.withValues(alpha: 0.18)
+                  : const Color(0xFFDCFCE7),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              l10n.promoApplied('₹${(promoPaise / 100).toStringAsFixed(0)}'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: dark ? const Color(0xFF4ADE80) : const Color(0xFF15803D),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Text(
+          l10n.rateRider,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: colors.muted,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              Semantics(
+                button: true,
+                selected: i <= rating,
+                label: '$i',
+                child: InkWell(
+                  onTap: () => onRating(i),
+                  customBorder: const CircleBorder(),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Icon(
+                      i <= rating
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      size: 38,
+                      color: i <= rating
+                          ? const Color(0xFFF59E0B)
+                          : colors.border,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        PrilaPrimaryButton(
+          label: cashDue ? l10n.cashCollectedDone : l10n.doneCta,
+          loading: busy,
+          onPressed: busy ? null : onDone,
+        ),
+        if (payLine == PaymentLine.collectFromReceiver) ...[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 48,
+            child: OutlinedButton(
+              onPressed: busy ? null : onReceiverDidntPay,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.danger,
+                side: BorderSide(color: colors.danger.withValues(alpha: .5)),
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                l10n.receiverDidntPay,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "00:42" — how long the pilot has been waiting at the pickup.
+class _WaitTimer extends StatefulWidget {
+  const _WaitTimer({required this.since});
+  final DateTime? since;
+
+  @override
+  State<_WaitTimer> createState() => _WaitTimerState();
+}
+
+class _WaitTimerState extends State<_WaitTimer> {
+  late final DateTime _fallbackStart = DateTime.now();
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final elapsed = DateTime.now().difference(widget.since ?? _fallbackStart);
+    final secs = elapsed.isNegative ? 0 : elapsed.inSeconds;
+    final text =
+        '${(secs ~/ 60).toString().padLeft(2, '0')}:${(secs % 60).toString().padLeft(2, '0')}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: dark
+            ? const Color(0xFFB45309).withValues(alpha: 0.25)
+            : const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+          fontFeatures: PrilaTheme.tabular,
+        ),
+      ),
+    );
+  }
 }
 
 class _MapButton extends StatelessWidget {
-  const _MapButton({required this.icon, required this.tooltip, required this.onTap});
+  const _MapButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
@@ -630,14 +1295,55 @@ class _MapButton extends StatelessWidget {
     final colors = context.prilaColors;
     return Material(
       color: colors.surface,
-      shape: const CircleBorder(),
-      elevation: 4,
+      shape: CircleBorder(side: BorderSide(color: colors.border)),
+      elevation: 2,
       shadowColor: Colors.black26,
       child: IconButton(
         tooltip: tooltip,
         onPressed: onTap,
-        icon: Icon(icon),
-        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        icon: Icon(icon, color: colors.primary),
+        constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+      ),
+    );
+  }
+}
+
+/// Floating dark "Navigate" pill, docked just above the sheet.
+class _NavigatePill extends StatelessWidget {
+  const _NavigatePill({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.prilaColors;
+    // Ink-coloured in both themes: navy in light, white in dark (text flips with it).
+    return Material(
+      color: colors.primary,
+      shape: const StadiumBorder(),
+      elevation: 3,
+      shadowColor: Colors.black38,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.navigation_rounded, size: 18, color: colors.onPrimary),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: colors.onPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -663,64 +1369,85 @@ class _CancelSheetState extends State<_CancelSheet> {
   }
 
   String _label(AppLocalizations l10n, String code) => switch (code) {
-        CancelReason.vehicleProblem => l10n.reasonVehicleProblem,
-        CancelReason.pickupTooFar => l10n.reasonPickupTooFar,
-        CancelReason.riderNotReachable => l10n.reasonRiderNotReachable,
-        CancelReason.personalEmergency => l10n.reasonPersonalEmergency,
-        CancelReason.senderRefusedPayment => l10n.reasonSenderRefused,
-        _ => l10n.reasonOther,
-      };
+    CancelReason.vehicleProblem => l10n.reasonVehicleProblem,
+    CancelReason.pickupTooFar => l10n.reasonPickupTooFar,
+    CancelReason.riderNotReachable => l10n.reasonRiderNotReachable,
+    CancelReason.personalEmergency => l10n.reasonPersonalEmergency,
+    CancelReason.senderRefusedPayment => l10n.reasonSenderRefused,
+    _ => l10n.reasonOther,
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
     final needsText = _code == CancelReason.other;
-    final canConfirm = _code != null && (!needsText || _other.text.trim().length >= 3);
+    final canConfirm =
+        _code != null && (!needsText || _other.text.trim().length >= 3);
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.cancelRideTitle, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            RadioGroup<String>(
-              groupValue: _code,
-              onChanged: (v) => setState(() => _code = v),
-              child: Column(
-                children: [
-                  for (final code in widget.reasons)
-                    RadioListTile<String>(
-                      value: code,
-                      title: Text(_label(l10n, code)),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                ],
+        // Scrollable: with 5 reasons + the "Other" box + keyboard, the Confirm button used to be pushed off-screen.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.cancelRideTitle,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
-            ),
-            if (needsText)
-              TextField(
-                controller: _other,
-                autofocus: true,
-                maxLength: 200,
-                decoration: InputDecoration(hintText: l10n.reasonOtherHint),
-                onChanged: (_) => setState(() {}),
+              const SizedBox(height: 8),
+              RadioGroup<String>(
+                groupValue: _code,
+                onChanged: (v) => setState(() => _code = v),
+                child: Column(
+                  children: [
+                    for (final code in widget.reasons)
+                      RadioListTile<String>(
+                        value: code,
+                        title: Text(_label(l10n, code)),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                  ],
+                ),
               ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: canConfirm ? () => Navigator.of(context).pop((_code!, needsText ? _other.text.trim() : null)) : null,
-              style: FilledButton.styleFrom(backgroundColor: colors.danger, minimumSize: const Size.fromHeight(52)),
-              child: Text(l10n.cancelRide),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              child: Text(l10n.keepRide),
-            ),
-          ],
+              if (needsText)
+                TextField(
+                  controller: _other,
+                  autofocus: true,
+                  maxLength: 200,
+                  decoration: InputDecoration(hintText: l10n.reasonOtherHint),
+                  onChanged: (_) => setState(() {}),
+                ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: canConfirm
+                    ? () => Navigator.of(context)
+                          .pop((_code!, needsText ? _other.text.trim() : null))
+                    : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.danger,
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                child: Text(l10n.cancelRide),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: Text(l10n.keepRide),
+              ),
+            ],
+          ),
         ),
       ),
     );

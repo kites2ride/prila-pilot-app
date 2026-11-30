@@ -23,5 +23,7 @@ class SecureStore {
   Future<void> clearSession() async {
     await delete(accessTokenKey);
     await delete(refreshTokenKey);
+    // Never carry the last pilot's KYC state into the next sign-in on this phone.
+    await delete('kyc_status');
   }
 }

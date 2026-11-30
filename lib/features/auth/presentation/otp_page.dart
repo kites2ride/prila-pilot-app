@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/storage/secure_store.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/auth/data/auth_repository.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
@@ -35,6 +35,8 @@ class _OtpPageState extends ConsumerState<OtpPage> {
   }
 
   Future<void> _verify() async {
+    // Double taps (button + keyboard "done" / auto-submit) must never start two verifications.
+    if (_loading || !mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -52,6 +54,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         context.go('/kyc');
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = e is AppFailure ? e.message : 'Invalid OTP');
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -83,7 +86,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             const Spacer(),
-            PrilaGradientButton(label: l10n.verifyOtp, onPressed: _verify, loading: _loading),
+            PrilaPrimaryButton(label: l10n.verifyOtp, onPressed: _verify, loading: _loading),
           ],
         ),
       ),

@@ -44,7 +44,7 @@ class PilotInfoCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.star_rounded, size: 16, color: colors.brandGradient.colors.first),
+                      Icon(Icons.star_rounded, size: 16, color: const Color(0xFFF59E0B)),
                       const SizedBox(width: 4),
                       Text(rating!.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w600)),
                     ],

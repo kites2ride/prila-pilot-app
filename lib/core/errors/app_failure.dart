@@ -1,7 +1,10 @@
 sealed class AppFailure {
-  const AppFailure(this.message, {this.code});
+  const AppFailure(this.message, {this.code, this.statusCode});
   final String message;
   final String? code;
+
+  /// HTTP status when the failure came from a server reply (null for offline / local errors).
+  final int? statusCode;
 }
 
 class NetworkFailure extends AppFailure {
@@ -13,7 +16,7 @@ class UnauthorizedFailure extends AppFailure {
 }
 
 class ServerFailure extends AppFailure {
-  const ServerFailure(super.message, {super.code});
+  const ServerFailure(super.message, {super.code, super.statusCode});
 }
 
 class UnknownFailure extends AppFailure {

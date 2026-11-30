@@ -41,16 +41,9 @@ class _RadarSearchAnimationState extends State<RadarSearchAnimation>
                 height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: colors.brandGradient,
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.primary.withValues(alpha: 0.35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: colors.primary,
                 ),
-                child: const Icon(Icons.two_wheeler_rounded, color: Colors.white),
+                child: Icon(Icons.two_wheeler_rounded, color: colors.onPrimary),
               ),
             ),
           );

@@ -25,17 +25,18 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   Future<void> _boot() async {
-    await ref.read(bootstrapProvider.notifier).refresh();
+    // Bootstrap config starts loading on its own (cached copy first, network refresh behind it);
+    // the router re-checks maintenance / forced update when it lands, so splash never waits for it.
+    ref.read(bootstrapProvider);
     ref.read(analyticsRepositoryProvider).track(name: 'app_open');
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
     final authed = await ref.read(authRepositoryProvider).hasSession();
     if (authed) {
-      // KYC state lives on the server; refresh the cached word the router uses.
+      // KYC state lives on the server; refresh the cached word the router uses, but never
+      // keep the pilot staring at the splash: slow or offline -> last known status.
       try {
-        await ref.read(kycRepositoryProvider).fetchStatus();
+        await ref.read(kycRepositoryProvider).fetchStatus().timeout(const Duration(milliseconds: 1500));
       } catch (_) {
-        // Offline: the router falls back to the last known status.
+        // Offline / slow: the router falls back to the last known status.
       }
     }
     if (!mounted) return;

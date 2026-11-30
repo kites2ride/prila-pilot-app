@@ -42,9 +42,14 @@ String placeName(Object? place, String fallback) {
   if (place is! Map) return fallback;
   final name = place['name']?.toString().trim();
   if (name != null && name.isNotEmpty) return name;
-  final address = place['address']?.toString().trim();
-  return (address != null && address.isNotEmpty) ? address : fallback;
+  final address = cleanAddress(place['address']?.toString());
+  return address.isNotEmpty ? address : fallback;
 }
+
+final _plusCode = RegExp(r'^\s*[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b[,\s]*');
+
+/// Google "plus codes" (e.g. `693V+VRX`) sometimes prefix geocoded addresses; drivers can't use them.
+String cleanAddress(String? address) => (address ?? '').replaceFirst(_plusCode, '').trim();
 
 /// Bike and parcel run on two-wheelers; auto / logistics use car routing.
 bool isTwoWheeler(String? serviceType) => serviceType == 'bike' || serviceType == 'parcel';

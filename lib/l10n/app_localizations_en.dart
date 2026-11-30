@@ -22,10 +22,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneLoginTitle => 'Enter your phone number';
 
   @override
-  String get phoneLoginSubtitle => 'We\'ll send a one-time password';
+  String get phoneLoginSubtitle => 'We\'ll send a verification code via SMS';
 
   @override
-  String get phoneHint => '10-digit mobile number';
+  String get phoneHint => 'Enter 10-digit mobile number';
 
   @override
   String get sendOtp => 'Send OTP';
@@ -70,13 +70,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get later => 'Later';
 
   @override
-  String get requestTab => 'Request';
+  String get requestTab => 'Requests';
 
   @override
-  String get earningTab => 'My Earning';
+  String get earningTab => 'Earnings';
 
   @override
-  String get reviewTab => 'My Review';
+  String get reviewTab => 'Reviews';
 
   @override
   String get walletTab => 'Wallet';
@@ -92,6 +92,203 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skip => 'Skip';
+
+  @override
+  String get obLangTitle => 'Choose your language';
+
+  @override
+  String get obContinue => 'Continue';
+
+  @override
+  String get obDetailsTitle => 'Your details';
+
+  @override
+  String get obCity => 'Operating city';
+
+  @override
+  String get obVehicle => 'Vehicle / service';
+
+  @override
+  String get obFullName => 'Full name';
+
+  @override
+  String get obFullNameNote =>
+      'Enter exact name as on Aadhaar / Driving Licence';
+
+  @override
+  String get obDob => 'Date of birth';
+
+  @override
+  String get obDobNote => 'You must be 18 or older';
+
+  @override
+  String get obGender => 'Gender';
+
+  @override
+  String get obGenderNote =>
+      'Used for Prila Shakti matching. We confirm it from your ID.';
+
+  @override
+  String get obMale => 'Male';
+
+  @override
+  String get obFemale => 'Female';
+
+  @override
+  String get obOther => 'Other';
+
+  @override
+  String get obReferralLink => 'Have a referral code?';
+
+  @override
+  String get obReferralHint => 'Referral code (optional)';
+
+  @override
+  String get obHubTitle => 'Your documents';
+
+  @override
+  String get obHubSub =>
+      'Finish each item. Your progress is saved automatically.';
+
+  @override
+  String get obPillPending => 'Pending';
+
+  @override
+  String get obPillSaved => 'Saved';
+
+  @override
+  String get obPillInReview => 'In review';
+
+  @override
+  String get obPillApproved => 'Approved';
+
+  @override
+  String get obPillAction => 'Action needed';
+
+  @override
+  String get obOptional => 'Optional';
+
+  @override
+  String get obPayoutTitle => 'Payout setup';
+
+  @override
+  String get obPayoutSub => 'Optional now. You can add it later in Earnings.';
+
+  @override
+  String get obPayoutAdded => 'Added';
+
+  @override
+  String get obSubmit => 'Submit for verification';
+
+  @override
+  String get obSubmitHint => 'Finish all required documents to continue';
+
+  @override
+  String get obTakePhoto => 'Take photo';
+
+  @override
+  String get obFromGallery => 'Choose from gallery';
+
+  @override
+  String get obFront => 'Front';
+
+  @override
+  String get obBack => 'Back';
+
+  @override
+  String get obRetake => 'Retake';
+
+  @override
+  String get obSaveDoc => 'Save document';
+
+  @override
+  String get obSaving => 'Saving…';
+
+  @override
+  String obSentBack(String reason) {
+    return 'Sent back: $reason';
+  }
+
+  @override
+  String get obRulesTitle => 'Quick rules';
+
+  @override
+  String get obRule1 => 'Carry 2 helmets for Bike rides';
+
+  @override
+  String get obRule2 => 'Never ask riders to cancel and pay offline';
+
+  @override
+  String get obRule3 => 'Start rides only after entering the customer OTP';
+
+  @override
+  String get obRule4 => 'Drive only the vehicle you registered';
+
+  @override
+  String get obAgree => 'I agree to follow these rules';
+
+  @override
+  String get obBank => 'Bank account';
+
+  @override
+  String get obUpi => 'UPI';
+
+  @override
+  String get obHolder => 'Account holder name';
+
+  @override
+  String get obAccount => 'Account number';
+
+  @override
+  String get obAccountConfirm => 'Re-enter account number';
+
+  @override
+  String get obIfsc => 'IFSC code';
+
+  @override
+  String get obUpiId => 'UPI ID';
+
+  @override
+  String get obPayoutSave => 'Save payout details';
+
+  @override
+  String get obPayoutSaved => 'Payout details saved';
+
+  @override
+  String obPayoutOnFile(String summary) {
+    return 'On file: $summary';
+  }
+
+  @override
+  String get obTrackerTitle => 'Under verification';
+
+  @override
+  String get obTrackerSub =>
+      'Usually takes 24 hours. You can go online once approved.';
+
+  @override
+  String obReupload(String doc) {
+    return 'Re-upload $doc';
+  }
+
+  @override
+  String get rideCancelledByRider => 'Ride was cancelled by the rider';
+
+  @override
+  String get obDocUnavailable =>
+      'This document is not needed for your vehicle.';
+
+  @override
+  String get obUploadPartial =>
+      'One photo did not upload. Tap Save again to retry just that one.';
+
+  @override
+  String get youEarn => 'You earn';
+
+  @override
+  String afterPlatformFee(String fare) {
+    return 'After platform fee · rider pays $fare';
+  }
 
   @override
   String get kycTitle => 'Complete KYC';
@@ -184,7 +381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeTrip => 'Complete & collect cash';
 
   @override
-  String get waitingOffers => 'Waiting for ride offers…';
+  String get waitingOffers => 'Waiting for nearby requests';
 
   @override
   String get continueTrip => 'Continue trip';
@@ -205,10 +402,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rangeMonth => 'Month';
 
   @override
-  String get netEarnings => 'Net earnings';
+  String get netEarnings => 'Net Earnings';
 
   @override
-  String get platformFee => 'Platform fee';
+  String get platformFee => 'Platform Fee';
 
   @override
   String get earningsChart => 'Earnings chart';
@@ -274,7 +471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tripDistance(String distance) {
-    return 'Trip $distance';
+    return '$distance trip';
   }
 
   @override
@@ -438,4 +635,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callFailed => 'Couldn\'t start the call. Try again.';
+
+  @override
+  String get goOnlineHint => 'Go online to receive ride requests';
+
+  @override
+  String get upi => 'UPI';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get riderFallback => 'Prila Rider';
+
+  @override
+  String get helpLabel => 'Help';
+
+  @override
+  String get helpMessage => 'Trouble signing in? Contact Prila support.';
+
+  @override
+  String get consentPrefix =>
+      'By continuing, you confirm you are 18+ and agree to our ';
+
+  @override
+  String get termsLink => 'Terms & Conditions';
+
+  @override
+  String get consentAnd => ' and ';
+
+  @override
+  String get privacyLink => 'Privacy Policy';
+
+  @override
+  String get consentSuffix => '.';
+
+  @override
+  String get resumeTrip => 'Resume trip →';
+
+  @override
+  String get statusHeadingToPickup => 'Heading to pickup';
+
+  @override
+  String get statusArrivedAskOtp => 'Arrived at pickup • Ask rider for OTP';
+
+  @override
+  String get statusTripInProgress => 'Trip in progress';
+
+  @override
+  String get noTransactionsYet => 'No transactions yet';
+
+  @override
+  String get noTransactionsHint => 'Completed trip payouts will appear here';
+
+  @override
+  String get txTripEarnings => 'Trip earnings';
+
+  @override
+  String get txCommission => 'Platform commission';
+
+  @override
+  String get txPlatformFee => 'Platform fee';
+
+  @override
+  String get txCashCollected => 'Cash collected';
+
+  @override
+  String get txIncentive => 'Incentive bonus';
+
+  @override
+  String get txPayout => 'Payout';
+
+  @override
+  String get txDuesSettled => 'Dues settled';
+
+  @override
+  String get txCancellationFee => 'Cancellation fee';
+
+  @override
+  String get txAdjustment => 'Adjustment';
+
+  @override
+  String get txCashTrip => 'Cash trip';
+
+  @override
+  String get txOnlineTrip => 'Online trip';
+
+  @override
+  String get slideToAccept => 'Slide to Accept';
+
+  @override
+  String get slideToArrive => 'Slide to Arrive';
+
+  @override
+  String get slideToComplete => 'Slide to Complete Ride';
+
+  @override
+  String get estEarning => 'Est. earning';
+
+  @override
+  String collectCashBig(String amount) {
+    return 'Collect $amount Cash';
+  }
+
+  @override
+  String get tripCompleteTitle => 'Trip complete';
+
+  @override
+  String promoApplied(String amount) {
+    return 'Promo applied: $amount off. Collect only the amount shown.';
+  }
+
+  @override
+  String get rateRider => 'Rate your rider';
+
+  @override
+  String get cashCollectedDone => 'Cash Collected • Done';
+
+  @override
+  String get doneCta => 'Done';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get sos => 'SOS';
+
+  @override
+  String get avgPerDay => 'Avg / day';
+
+  @override
+  String get bestDay => 'Best day';
 }

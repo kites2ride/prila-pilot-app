@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pilot/core/firebase/crashlytics_bootstrap.dart';
+import 'package:pilot/core/locale/locale_controller.dart';
 import 'package:pilot/core/router/app_router.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/theme/theme_mode_controller.dart';
@@ -8,8 +12,9 @@ import 'package:pilot/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await bootstrapCrashlytics();
   runApp(const ProviderScope(child: PrilaPilotApp()));
+  // After the first frame: Firebase init is native work the UI does not need to wait for.
+  unawaited(bootstrapCrashlytics());
 }
 
 class PrilaPilotApp extends ConsumerWidget {
@@ -25,7 +30,12 @@ class PrilaPilotApp extends ConsumerWidget {
       darkTheme: PrilaTheme.dark(),
       themeMode: themeMode,
       routerConfig: router,
-      locale: const Locale('en'),
+      // Transparent status bar on every screen; icon colour follows the active theme.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: PrilaTheme.overlayFor(Theme.of(context).brightness),
+        child: child ?? const SizedBox.shrink(),
+      ),
+      locale: ref.watch(localeProvider) ?? const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,

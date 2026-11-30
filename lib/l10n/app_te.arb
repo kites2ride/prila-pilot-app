@@ -27,6 +27,95 @@
   "youAreOffline": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు",
   "accept": "అంగీకరించు",
   "skip": "దాటవేయి",
+  "obLangTitle": "మీ భాషను ఎంచుకోండి",
+  "obContinue": "కొనసాగించండి",
+  "obDetailsTitle": "మీ వివరాలు",
+  "obCity": "మీరు పనిచేసే నగరం",
+  "obVehicle": "వాహనం / సేవ",
+  "obFullName": "పూర్తి పేరు",
+  "obFullNameNote": "ఆధార్ / డ్రైవింగ్ లైసెన్స్‌లో ఉన్న పేరునే నమోదు చేయండి",
+  "obDob": "పుట్టిన తేదీ",
+  "obDobNote": "మీకు 18 ఏళ్లు నిండి ఉండాలి",
+  "obGender": "లింగం",
+  "obGenderNote": "ప్రిలా శక్తి మ్యాచింగ్ కోసం. మీ IDతో ధృవీకరిస్తాం.",
+  "obMale": "పురుషుడు",
+  "obFemale": "స్త్రీ",
+  "obOther": "ఇతర",
+  "obReferralLink": "రెఫరల్ కోడ్ ఉందా?",
+  "obReferralHint": "రెఫరల్ కోడ్ (ఐచ్ఛికం)",
+  "obHubTitle": "మీ పత్రాలు",
+  "obHubSub": "ప్రతి అంశాన్ని పూర్తి చేయండి. మీ పురోగతి ఆటోమేటిక్‌గా సేవ్ అవుతుంది.",
+  "obPillPending": "పెండింగ్",
+  "obPillSaved": "సేవ్ అయింది",
+  "obPillInReview": "సమీక్షలో",
+  "obPillApproved": "ఆమోదించబడింది",
+  "obPillAction": "చర్య అవసరం",
+  "obOptional": "ఐచ్ఛికం",
+  "obPayoutTitle": "పేఅవుట్ సెటప్",
+  "obPayoutSub": "ఇప్పుడు ఐచ్ఛికం. తర్వాత ఎర్నింగ్స్‌లో జోడించవచ్చు.",
+  "obPayoutAdded": "జోడించారు",
+  "obSubmit": "ధృవీకరణ కోసం సమర్పించండి",
+  "obSubmitHint": "కొనసాగడానికి అవసరమైన అన్ని పత్రాలను పూర్తి చేయండి",
+  "obTakePhoto": "ఫోటో తీయండి",
+  "obFromGallery": "గ్యాలరీ నుండి ఎంచుకోండి",
+  "obFront": "ముందు వైపు",
+  "obBack": "వెనుక వైపు",
+  "obRetake": "మళ్లీ తీయండి",
+  "obSaveDoc": "పత్రాన్ని సేవ్ చేయండి",
+  "obSaving": "సేవ్ అవుతోంది…",
+  "obSentBack": "తిరిగి పంపబడింది: {reason}",
+  "@obSentBack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "obRulesTitle": "ముఖ్యమైన నియమాలు",
+  "obRule1": "బైక్ రైడ్‌లకు 2 హెల్మెట్లు తీసుకెళ్లండి",
+  "obRule2": "రైడర్‌ను రద్దు చేసి ఆఫ్‌లైన్‌లో చెల్లించమని ఎప్పుడూ అడగవద్దు",
+  "obRule3": "కస్టమర్ OTP నమోదు చేసిన తర్వాతే రైడ్ ప్రారంభించండి",
+  "obRule4": "మీరు నమోదు చేసిన వాహనాన్నే నడపండి",
+  "obAgree": "ఈ నియమాలను పాటిస్తానని అంగీకరిస్తున్నాను",
+  "obBank": "బ్యాంక్ ఖాతా",
+  "obUpi": "UPI",
+  "obHolder": "ఖాతాదారు పేరు",
+  "obAccount": "ఖాతా నంబర్",
+  "obAccountConfirm": "ఖాతా నంబర్‌ను మళ్లీ నమోదు చేయండి",
+  "obIfsc": "IFSC కోడ్",
+  "obUpiId": "UPI ID",
+  "obPayoutSave": "పేఅవుట్ వివరాలు సేవ్ చేయండి",
+  "obPayoutSaved": "పేఅవుట్ వివరాలు సేవ్ అయ్యాయి",
+  "obPayoutOnFile": "నమోదైంది: {summary}",
+  "@obPayoutOnFile": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "obTrackerTitle": "ధృవీకరణలో ఉంది",
+  "obTrackerSub": "సాధారణంగా 24 గంటలు పడుతుంది. ఆమోదం తర్వాత ఆన్‌లైన్‌కు వెళ్లవచ్చు.",
+  "obReupload": "{doc} మళ్లీ అప్‌లోడ్ చేయండి",
+  "@obReupload": {
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "rideCancelledByRider": "రైడర్ రైడ్‌ను రద్దు చేశారు",
+  "obDocUnavailable": "మీ వాహనానికి ఈ పత్రం అవసరం లేదు.",
+  "obUploadPartial": "ఒక ఫోటో అప్‌లోడ్ కాలేదు. ఆ ఒక్కటే మళ్లీ పంపడానికి సేవ్ నొక్కండి.",
+  "youEarn": "మీ ఆదాయం",
+  "afterPlatformFee": "ప్లాట్‌ఫామ్ ఫీజు తర్వాత · రైడర్ చెల్లించేది {fare}",
+  "@afterPlatformFee": {
+    "placeholders": {
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
   "kycTitle": "KYC పూర్తి చేయండి",
   "kycSubtitle": "సమీక్ష కోసం అవసరమైన పత్రాలు అప్‌లోడ్ చేయండి",
   "underReviewTitle": "సమీక్షలో ఉంది",
@@ -133,5 +222,68 @@
   "completeWithoutCash": "నగదు లేకుండా పూర్తి చేయండి",
   "completeDelivery": "డెలివరీ పూర్తి చేయండి",
   "callSender": "పంపినవారికి కాల్ చేయండి",
-  "callFailed": "కాల్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి."
+  "callFailed": "కాల్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
+  "goOnlineHint": "రైడ్ రిక్వెస్ట్‌లు పొందడానికి ఆన్‌లైన్‌లోకి వెళ్ళండి",
+  "upi": "UPI",
+  "call": "కాల్",
+  "riderFallback": "ప్రిలా రైడర్",
+  "helpLabel": "సహాయం",
+  "helpMessage": "సైన్ ఇన్‌లో ఇబ్బందా? ప్రిలా సపోర్ట్‌ను సంప్రదించండి.",
+  "consentPrefix": "కొనసాగడం ద్వారా మీరు 18+ అని మరియు మా ",
+  "termsLink": "నిబంధనలు & షరతులు",
+  "consentAnd": " మరియు ",
+  "privacyLink": "గోప్యతా విధానం",
+  "consentSuffix": " లకు అంగీకరిస్తున్నారు.",
+  "resumeTrip": "ట్రిప్ కొనసాగించండి →",
+  "statusHeadingToPickup": "పికప్‌కు వెళ్తున్నారు",
+  "statusArrivedAskOtp": "పికప్ వద్దకు చేరారు • రైడర్ OTP అడగండి",
+  "statusTripInProgress": "ట్రిప్ జరుగుతోంది",
+  "noTransactionsYet": "ఇంకా లావాదేవీలు లేవు",
+  "noTransactionsHint": "పూర్తయిన ట్రిప్ చెల్లింపులు ఇక్కడ కనిపిస్తాయి",
+  "txTripEarnings": "ట్రిప్ ఆదాయం",
+  "txCommission": "ప్లాట్‌ఫామ్ కమిషన్",
+  "txPlatformFee": "ప్లాట్‌ఫామ్ ఫీజు",
+  "txCashCollected": "వసూలు చేసిన నగదు",
+  "txIncentive": "ఇన్సెంటివ్ బోనస్",
+  "txPayout": "పేఔట్",
+  "txDuesSettled": "బకాయిలు చెల్లించారు",
+  "txCancellationFee": "రద్దు రుసుము",
+  "txAdjustment": "సర్దుబాటు",
+  "txCashTrip": "నగదు ట్రిప్",
+  "txOnlineTrip": "ఆన్‌లైన్ ట్రిప్",
+  "slideToAccept": "అంగీకరించడానికి స్లైడ్ చేయండి",
+  "slideToArrive": "చేరుకున్నానని స్లైడ్ చేయండి",
+  "slideToComplete": "రైడ్ పూర్తి చేయడానికి స్లైడ్ చేయండి",
+  "estEarning": "అంచనా ఆదాయం",
+  "collectCashBig": "{amount} నగదు వసూలు చేయండి",
+  "@collectCashBig": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tripCompleteTitle": "ట్రిప్ పూర్తయింది",
+  "promoApplied": "ప్రోమో వర్తించింది: {amount} తగ్గింపు. చూపిన మొత్తం మాత్రమే వసూలు చేయండి.",
+  "@promoApplied": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rateRider": "రైడర్‌కు రేటింగ్ ఇవ్వండి",
+  "cashCollectedDone": "నగదు వసూలైంది • పూర్తి",
+  "doneCta": "పూర్తి",
+  "etaMinutes": "{minutes} నిమి",
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sos": "SOS",
+  "avgPerDay": "రోజుకు సగటు",
+  "bestDay": "ఉత్తమ రోజు"
 }

@@ -5,8 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:pilot/core/config/bootstrap_provider.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
-import 'package:pilot/core/widgets/prila_gradient_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
+import 'package:pilot/features/kyc/presentation/doc_pill.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -91,9 +92,9 @@ class _Pending extends StatelessWidget {
         const SizedBox(height: 24),
         Icon(Icons.hourglass_top_rounded, size: 56, color: colors.primary),
         const SizedBox(height: 16),
-        Text(l10n.underReviewTitle, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(l10n.obTrackerTitle, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        Text(l10n.underReviewBody, style: text.bodyLarge),
+        Text(l10n.obTrackerSub, style: text.bodyLarge),
         if (sent != null) ...[
           const SizedBox(height: 8),
           Text(
@@ -101,7 +102,9 @@ class _Pending extends StatelessWidget {
             style: text.bodyMedium?.copyWith(color: text.bodyMedium?.color?.withValues(alpha: .65)),
           ),
         ],
-        const SizedBox(height: 32),
+        const SizedBox(height: 20),
+        _Tracker(docs: status.documents),
+        const SizedBox(height: 24),
         Consumer(
           builder: (context, ref, _) => OutlinedButton.icon(
             onPressed: () => ref.invalidate(kycStatusProvider),
@@ -172,7 +175,52 @@ class _Rejected extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ],
-        PrilaGradientButton(label: l10n.reuploadDocuments, onPressed: () => context.go('/kyc')),
+        // Only the documents sent back get a red re-upload card; the rest stay green.
+        for (final d in status.documents.where((d) => d.needsAction))
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: colors.danger.withValues(alpha: .06),
+              border: Border.all(color: colors.danger.withValues(alpha: .6)),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: ListTile(
+              onTap: () => context.push('/kyc/doc/${d.id}'),
+              leading: Icon(Icons.error_outline, color: colors.danger),
+              title: Text(l10n.obReupload(d.label), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: d.rejectReason == null ? null : Text(d.rejectReason!, style: TextStyle(color: colors.danger)),
+              trailing: const Icon(Icons.chevron_right),
+            ),
+          ),
+        const SizedBox(height: 8),
+        _Tracker(docs: status.documents.where((d) => !d.needsAction).toList()),
+        const SizedBox(height: 16),
+        PrilaPrimaryButton(label: l10n.reuploadDocuments, onPressed: () => context.go('/kyc')),
+      ],
+    );
+  }
+}
+
+/// Every document with its status pill (in review / approved).
+class _Tracker extends StatelessWidget {
+  const _Tracker({required this.docs});
+  final List<KycDoc> docs;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.prilaColors;
+    return Column(
+      children: [
+        for (final d in docs.where((d) => d.uploaded))
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(14)),
+            child: ListTile(
+              leading: Icon(Icons.check_circle, color: colors.pickup),
+              title: Text(d.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+              trailing: DocPill(state: d.state),
+            ),
+          ),
       ],
     );
   }

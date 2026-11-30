@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 
+/// Tight, high-contrast OTP row: 54x58 boxes, 12px apart, centred (not stretched edge to edge).
 class OtpBoxes extends StatefulWidget {
   const OtpBoxes({
     super.key,
@@ -51,29 +52,43 @@ class _OtpBoxesState extends State<OtpBoxes> {
   @override
   Widget build(BuildContext context) {
     final colors = context.prilaColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = dark ? const Color(0xFF1C1C1E) : const Color(0xFFF8FAFC);
+    final idleBorder = dark ? const Color(0xFF3A3A3C) : const Color(0xFFCBD5E1);
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (var i = 0; i < widget.length; i++)
+        for (var i = 0; i < widget.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
           SizedBox(
-            width: 48,
-            height: 56,
+            width: 54,
+            height: 58,
             child: TextField(
               controller: _controllers[i],
               focusNode: _nodes[i],
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
               maxLength: 1,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              cursorColor: colors.primary,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: colors.primary,
+                fontFeatures: PrilaTheme.tabular,
+              ),
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
                 counterText: '',
                 filled: true,
-                fillColor: colors.surface,
+                fillColor: fill,
                 contentPadding: EdgeInsets.zero,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: colors.border),
+                  borderSide: BorderSide(color: idleBorder, width: 1.4),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: idleBorder, width: 1.4),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -90,6 +105,7 @@ class _OtpBoxesState extends State<OtpBoxes> {
               },
             ),
           ),
+        ],
       ],
     );
   }
