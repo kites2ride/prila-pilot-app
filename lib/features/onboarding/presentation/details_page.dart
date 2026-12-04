@@ -107,7 +107,6 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
     final vehicles = {
       'bike': l10n.vehicleBike,
       'auto': l10n.vehicleAuto,
-      'parcel': l10n.vehicleParcel,
       'logistics': l10n.vehicleLogistics,
     };
     final allowed = cities.where((c) => c.slug == _city).expand((c) => c.services).toSet();

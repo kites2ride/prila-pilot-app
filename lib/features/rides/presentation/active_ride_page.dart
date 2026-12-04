@@ -420,13 +420,19 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
                   ),
                 ),
                 // Recenter instead of a back arrow: one stray tap must not drop a live trip screen.
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: _MapButton(
-                      icon: Icons.my_location_rounded,
-                      tooltip: l10n.showWholeRoute,
-                      onTap: _fit,
+                // Positioned: under StackFit.expand a non-positioned child is forced to fill the
+                // whole stack, which blew this button up into a screen-sized white circle.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: _MapButton(
+                        icon: Icons.my_location_rounded,
+                        tooltip: l10n.showWholeRoute,
+                        onTap: _fit,
+                      ),
                     ),
                   ),
                 ),
