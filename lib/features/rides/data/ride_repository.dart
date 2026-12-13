@@ -23,6 +23,21 @@ class PilotRideRepository {
     }
   }
 
+  /// Prila Shakthi preferences (verified women pilots only; the server enforces it).
+  Future<void> setShakthiPreferences({bool? onlyMode, bool? allowDaytimeParcels}) async {
+    try {
+      await _dio.patch<Map<String, dynamic>>(
+        '/pilot/shakthi-preferences',
+        data: {
+          if (onlyMode != null) 'shakthiOnlyMode': onlyMode,
+          if (allowDaytimeParcels != null) 'shakthiAllowDaytimeParcels': allowDaytimeParcels,
+        },
+      );
+    } catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
   Future<void> updateLocation({
     required double lat,
     required double lng,

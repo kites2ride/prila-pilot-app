@@ -7,14 +7,14 @@ import 'package:pilot/features/rides/presentation/ride_status_text.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 Widget _app(ThemeData theme, Widget home) => ProviderScope(
-      child: MaterialApp(
-        theme: theme,
-        locale: const Locale('en'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: home,
-      ),
-    );
+  child: MaterialApp(
+    theme: theme,
+    locale: const Locale('en'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: home,
+  ),
+);
 
 void main() {
   for (final entry in {'light': PrilaTheme.light(), 'dark': PrilaTheme.dark()}.entries) {
@@ -45,10 +45,12 @@ void main() {
     await tester.pumpWidget(
       _app(
         PrilaTheme.light(),
-        Builder(builder: (context) {
-          l10n = AppLocalizations.of(context);
-          return const SizedBox();
-        }),
+        Builder(
+          builder: (context) {
+            l10n = AppLocalizations.of(context);
+            return const SizedBox();
+          },
+        ),
       ),
     );
     expect(formatRideStatus(l10n, 'pilot_assigned'), 'Heading to pickup');

@@ -585,7 +585,28 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reasonSenderRefused => 'పంపినవారు డబ్బు ఇవ్వలేదు';
 
   @override
+  String get reasonMalePassengerShakthi => 'శక్తి బుకింగ్‌లో పురుష ప్రయాణికుడు';
+
+  @override
+  String get reasonNoPenalty => 'జరిమానా లేదు';
+
+  @override
   String get reasonOther => 'ఇతర';
+
+  @override
+  String get shakthiOnlyModeTitle => 'శక్తి-ఓన్లీ మోడ్';
+
+  @override
+  String get shakthiOnlyModeSubtitle =>
+      'మహిళా ప్రయాణికుల రైడ్‌లు మాత్రమే పొందండి';
+
+  @override
+  String get shakthiDaytimeParcels =>
+      'పగటి పార్సెల్స్ అనుమతించు (ఉ. 6 – సా. 7)';
+
+  @override
+  String get safetyPausedBanner =>
+      'భద్రతా ధృవీకరణ పెండింగ్‌లో ఉన్నందున ఖాతా నిలిపివేయబడింది. సపోర్ట్‌ను సంప్రదించండి.';
 
   @override
   String get reasonOtherHint => 'కారణం చెప్పండి';
@@ -775,4 +796,123 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get bestDay => 'ఉత్తమ రోజు';
+
+  @override
+  String helloName(String name) {
+    return 'నమస్కారం, $name';
+  }
+
+  @override
+  String reviewsBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count రివ్యూల ఆధారంగా',
+      one: '1 రివ్యూ ఆధారంగా',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewTagPolite => 'మర్యాదగా';
+
+  @override
+  String get reviewTagSafe => 'సురక్షిత డ్రైవింగ్';
+
+  @override
+  String get reviewTagOnTime => 'సమయానికి';
+
+  @override
+  String get reviewTagClean => 'శుభ్రమైన వాహనం';
+
+  @override
+  String get reviewTagKnewRoute => 'దారి తెలుసు';
+
+  @override
+  String get reviewTagRude => 'అమర్యాదగా';
+
+  @override
+  String get reviewTagUnsafe => 'ప్రమాదకర డ్రైవింగ్';
+
+  @override
+  String get reviewTagExtraMoney => 'ఎక్కువ డబ్బు అడిగారు';
+
+  @override
+  String get reviewTagLate => 'ఆలస్యం';
+
+  @override
+  String get reviewTagDirty => 'అపరిశుభ్రమైన వాహనం';
+
+  @override
+  String get reviewTagWrongRoute => 'తప్పు దారి';
+
+  @override
+  String get yourVehicle => 'మీ వాహనం';
+
+  @override
+  String get kycApprovedBadge => 'KYC ఆమోదించబడింది';
+
+  @override
+  String get kycInReviewBadge => 'KYC సమీక్షలో ఉంది';
+
+  @override
+  String get kycRejectedBadge => 'KYC తిరస్కరించబడింది';
+
+  @override
+  String cashDuesAmount(String amount) {
+    return 'క్యాష్ బకాయిలు $amount';
+  }
+
+  @override
+  String get noCashDues => 'క్యాష్ బకాయిలు లేవు';
+
+  @override
+  String get kycAndDocuments => 'KYC & పత్రాలు';
+
+  @override
+  String get payoutBankDetails => 'పేఅవుట్ & బ్యాంక్ వివరాలు';
+
+  @override
+  String get helpSupport => 'సహాయం & సపోర్ట్';
+
+  @override
+  String get payoutNotSet => 'ఇంకా సెటప్ చేయలేదు';
+
+  @override
+  String get gpsOffGraceTitle => 'లొకేషన్ ఆఫ్‌లో ఉంది';
+
+  @override
+  String get gpsOffGraceBody =>
+      '45 సెకన్లలోపు GPS ఆన్ చేయండి, లేకపోతే మీరు ఆఫ్‌లైన్ అవుతారు.';
+
+  @override
+  String get gpsAutoOfflineTitle => 'మీరు ఇప్పుడు ఆఫ్‌లైన్‌లో ఉన్నారు';
+
+  @override
+  String get gpsAutoOfflineBody =>
+      'GPS ఆఫ్ చేయడం వల్ల మిమ్మల్ని ఆఫ్‌లైన్ చేశాం.';
+
+  @override
+  String get gpsActiveRideTitle => 'ట్రిప్ జరుగుతోంది: GPS ఆఫ్‌లో ఉంది';
+
+  @override
+  String get gpsActiveRideBody =>
+      'ట్రిప్ మార్గాన్ని షేర్ చేయడానికి లొకేషన్ ఆన్ చేయండి.';
+
+  @override
+  String get gpsBannerGrace => 'GPS ఆఫ్‌లో ఉంది · త్వరలో ఆఫ్‌లైన్ అవుతారు';
+
+  @override
+  String get gpsBannerActiveRide =>
+      'GPS ఆఫ్‌లో ఉంది · రైడర్ మీ ట్రిప్ మార్గం చూడలేరు';
+
+  @override
+  String get turnOnGps => 'GPS ఆన్ చేయండి';
+
+  @override
+  String get gpsNeededPromptTitle => 'GPS ఆఫ్‌లో ఉంది';
+
+  @override
+  String get gpsNeededPromptBody =>
+      'ఆన్‌లైన్ అయి రైడ్‌లు పొందడానికి GPS ఆన్ చేయండి.';
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:pilot/features/location/gps_warning_banner.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/maps/geo.dart';
 import 'package:pilot/core/maps/map_markers.dart';
@@ -391,6 +392,8 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     return Scaffold(
       body: Column(
         children: [
+          // GPS off during the trip: flat warning only, the trip itself is never blocked.
+          const SafeArea(bottom: false, child: GpsWarningBanner()),
           Expanded(
             // expand: the recenter button's SafeArea is the only non-positioned child, so without
             // this the Stack shrinks to that button's width (the "narrow strip" map).
@@ -1380,6 +1383,7 @@ class _CancelSheetState extends State<_CancelSheet> {
     CancelReason.riderNotReachable => l10n.reasonRiderNotReachable,
     CancelReason.personalEmergency => l10n.reasonPersonalEmergency,
     CancelReason.senderRefusedPayment => l10n.reasonSenderRefused,
+    CancelReason.malePassengerOnShakthi => l10n.reasonMalePassengerShakthi,
     _ => l10n.reasonOther,
   };
 
@@ -1420,6 +1424,12 @@ class _CancelSheetState extends State<_CancelSheet> {
                       RadioListTile<String>(
                         value: code,
                         title: Text(_label(l10n, code)),
+                        subtitle: code == CancelReason.malePassengerOnShakthi
+                            ? Text(
+                                l10n.reasonNoPenalty,
+                                style: TextStyle(color: colors.pickup, fontWeight: FontWeight.w600),
+                              )
+                            : null,
                         contentPadding: EdgeInsets.zero,
                       ),
                   ],

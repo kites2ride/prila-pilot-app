@@ -154,6 +154,7 @@ class KycStatus {
     this.profile = const OnboardingProfile(),
     this.canSubmit = false,
     this.payoutSet = false,
+    this.shakthi = const ShakthiState(),
   });
 
   /// not_started | pending | approved | rejected
@@ -169,6 +170,7 @@ class KycStatus {
   final OnboardingProfile profile;
   final bool canSubmit;
   final bool payoutSet;
+  final ShakthiState shakthi;
 
   bool get isApproved => status == 'approved';
   bool get isPending => status == 'pending';
@@ -187,6 +189,29 @@ class KycStatus {
         profile: OnboardingProfile.fromJson(j['profile'] as Map<String, dynamic>?),
         canSubmit: j['canSubmit'] == true,
         payoutSet: j['payoutSet'] == true,
+        shakthi: ShakthiState.fromJson(j['shakthi'] as Map<String, dynamic>?),
+      );
+}
+
+/// Prila Shakthi settings of a pilot. The card is shown only when [eligible] (verified woman pilot).
+class ShakthiState {
+  const ShakthiState({
+    this.eligible = false,
+    this.onlyMode = false,
+    this.allowDaytimeParcels = false,
+    this.safetyPaused = false,
+  });
+
+  final bool eligible;
+  final bool onlyMode;
+  final bool allowDaytimeParcels;
+  final bool safetyPaused;
+
+  factory ShakthiState.fromJson(Map<String, dynamic>? j) => ShakthiState(
+        eligible: j?['eligible'] == true,
+        onlyMode: j?['onlyMode'] == true,
+        allowDaytimeParcels: j?['allowDaytimeParcels'] == true,
+        safetyPaused: j?['safetyPaused'] == true,
       );
 }
 

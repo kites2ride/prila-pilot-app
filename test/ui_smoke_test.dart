@@ -8,12 +8,12 @@ import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/core/widgets/stat_tile.dart';
 
 Widget _host(ThemeData theme, Widget child) => MaterialApp(
-      theme: theme,
-      home: Scaffold(
-        extendBody: true,
-        body: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
-    );
+  theme: theme,
+  home: Scaffold(
+    extendBody: true,
+    body: Padding(padding: const EdgeInsets.all(16), child: child),
+  ),
+);
 
 void main() {
   for (final entry in {'light': PrilaTheme.light(), 'dark': PrilaTheme.dark()}.entries) {
@@ -34,9 +34,13 @@ void main() {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: const [
-                    Expanded(child: StatTile(label: "Today's Earnings", value: '₹0')),
+                    Expanded(
+                      child: StatTile(label: "Today's Earnings", value: '₹0'),
+                    ),
                     SizedBox(width: 12),
-                    Expanded(child: StatTile(label: 'Completed Trips', value: '0')),
+                    Expanded(
+                      child: StatTile(label: 'Completed Trips', value: '0'),
+                    ),
                   ],
                 ),
               ),

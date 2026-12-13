@@ -9,6 +9,7 @@ import 'package:pilot/features/auth/presentation/otp_page.dart';
 import 'package:pilot/features/auth/presentation/phone_login_page.dart';
 import 'package:pilot/features/gates/presentation/maintenance_page.dart';
 import 'package:pilot/features/gates/presentation/update_page.dart';
+import 'package:pilot/features/account/presentation/pilot_account_page.dart';
 import 'package:pilot/features/home/presentation/pilot_home_shell.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
 import 'package:pilot/features/kyc/presentation/doc_capture_page.dart';

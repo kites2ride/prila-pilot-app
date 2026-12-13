@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:pilot/core/widgets/skeletons.dart';
 import 'package:pilot/core/config/bootstrap_provider.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
@@ -58,7 +59,7 @@ class _KycReviewPageState extends ConsumerState<KycReviewPage> with WidgetsBindi
     return Scaffold(
       body: SafeArea(
         child: async.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const ListSkeleton(rows: 4),
           error: (_, _) => ErrorState(message: l10n.errorGeneric, onRetry: _refresh),
           data: (s) => RefreshIndicator(
             onRefresh: _refresh,

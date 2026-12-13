@@ -1172,11 +1172,47 @@ abstract class AppLocalizations {
   /// **'Sender refused to pay'**
   String get reasonSenderRefused;
 
+  /// No description provided for @reasonMalePassengerShakthi.
+  ///
+  /// In en, this message translates to:
+  /// **'Male passenger on Shakthi booking'**
+  String get reasonMalePassengerShakthi;
+
+  /// No description provided for @reasonNoPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'No penalty'**
+  String get reasonNoPenalty;
+
   /// No description provided for @reasonOther.
   ///
   /// In en, this message translates to:
   /// **'Other'**
   String get reasonOther;
+
+  /// No description provided for @shakthiOnlyModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shakthi-Only Mode'**
+  String get shakthiOnlyModeTitle;
+
+  /// No description provided for @shakthiOnlyModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive rides only from women passengers'**
+  String get shakthiOnlyModeSubtitle;
+
+  /// No description provided for @shakthiDaytimeParcels.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow daytime parcels (6 AM – 7 PM)'**
+  String get shakthiDaytimeParcels;
+
+  /// No description provided for @safetyPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Account paused pending safety verification. Contact support.'**
+  String get safetyPausedBanner;
 
   /// No description provided for @reasonOtherHint.
   ///
@@ -1519,6 +1555,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Best day'**
   String get bestDay;
+
+  /// No description provided for @helloName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String helloName(String name);
+
+  /// No description provided for @reviewsBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {count, plural, =1{1 review} other{{count} reviews}}'**
+  String reviewsBasedOn(int count);
+
+  /// No description provided for @reviewTagPolite.
+  ///
+  /// In en, this message translates to:
+  /// **'Polite'**
+  String get reviewTagPolite;
+
+  /// No description provided for @reviewTagSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe driving'**
+  String get reviewTagSafe;
+
+  /// No description provided for @reviewTagOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get reviewTagOnTime;
+
+  /// No description provided for @reviewTagClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean vehicle'**
+  String get reviewTagClean;
+
+  /// No description provided for @reviewTagKnewRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Knew the route'**
+  String get reviewTagKnewRoute;
+
+  /// No description provided for @reviewTagRude.
+  ///
+  /// In en, this message translates to:
+  /// **'Rude'**
+  String get reviewTagRude;
+
+  /// No description provided for @reviewTagUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsafe driving'**
+  String get reviewTagUnsafe;
+
+  /// No description provided for @reviewTagExtraMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked extra money'**
+  String get reviewTagExtraMoney;
+
+  /// No description provided for @reviewTagLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get reviewTagLate;
+
+  /// No description provided for @reviewTagDirty.
+  ///
+  /// In en, this message translates to:
+  /// **'Dirty vehicle'**
+  String get reviewTagDirty;
+
+  /// No description provided for @reviewTagWrongRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong route'**
+  String get reviewTagWrongRoute;
+
+  /// No description provided for @yourVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicle'**
+  String get yourVehicle;
+
+  /// No description provided for @kycApprovedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC Approved'**
+  String get kycApprovedBadge;
+
+  /// No description provided for @kycInReviewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC in review'**
+  String get kycInReviewBadge;
+
+  /// No description provided for @kycRejectedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC rejected'**
+  String get kycRejectedBadge;
+
+  /// No description provided for @cashDuesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash dues {amount}'**
+  String cashDuesAmount(String amount);
+
+  /// No description provided for @noCashDues.
+  ///
+  /// In en, this message translates to:
+  /// **'No cash dues'**
+  String get noCashDues;
+
+  /// No description provided for @kycAndDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC & Documents'**
+  String get kycAndDocuments;
+
+  /// No description provided for @payoutBankDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout & bank details'**
+  String get payoutBankDetails;
+
+  /// No description provided for @helpSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get helpSupport;
+
+  /// No description provided for @payoutNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet'**
+  String get payoutNotSet;
+
+  /// No description provided for @gpsOffGraceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get gpsOffGraceTitle;
+
+  /// No description provided for @gpsOffGraceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on GPS within 45 seconds or you will be set Offline.'**
+  String get gpsOffGraceBody;
+
+  /// No description provided for @gpsAutoOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now Offline'**
+  String get gpsAutoOfflineTitle;
+
+  /// No description provided for @gpsAutoOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You were switched Offline because GPS was turned off.'**
+  String get gpsAutoOfflineBody;
+
+  /// No description provided for @gpsActiveRideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active trip: GPS is off'**
+  String get gpsActiveRideTitle;
+
+  /// No description provided for @gpsActiveRideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to keep sharing your trip route.'**
+  String get gpsActiveRideBody;
+
+  /// No description provided for @gpsBannerGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS is off · you will go Offline soon'**
+  String get gpsBannerGrace;
+
+  /// No description provided for @gpsBannerActiveRide.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS is off · riders cannot see your trip route'**
+  String get gpsBannerActiveRide;
+
+  /// No description provided for @turnOnGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on GPS'**
+  String get turnOnGps;
+
+  /// No description provided for @gpsNeededPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS is off'**
+  String get gpsNeededPromptTitle;
+
+  /// No description provided for @gpsNeededPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on GPS to go Online and receive rides.'**
+  String get gpsNeededPromptBody;
 }
 
 class _AppLocalizationsDelegate

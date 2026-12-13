@@ -13,12 +13,20 @@ class _Adapter implements HttpClientAdapter {
   final seen = <RequestOptions>[];
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
     seen.add(options);
     final code = responses[seen.length - 1 < responses.length ? seen.length - 1 : responses.length - 1](options);
-    return ResponseBody.fromString(jsonEncode({'ok': code < 400}), code, headers: {
-      Headers.contentTypeHeader: ['application/json'],
-    });
+    return ResponseBody.fromString(
+      jsonEncode({'ok': code < 400}),
+      code,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
   }
 
   @override
@@ -83,10 +91,13 @@ void main() {
   test('parallel 401s share one refresh (lock)', () async {
     final adapter = _Adapter([(o) => o.extra['retried'] == true ? 200 : 401]);
     final gate = Completer<void>();
-    final dio = build(adapter, refresh: (_) async {
-      await gate.future;
-      return {'accessToken': 'new'};
-    });
+    final dio = build(
+      adapter,
+      refresh: (_) async {
+        await gate.future;
+        return {'accessToken': 'new'};
+      },
+    );
     final calls = Future.wait([dio.get<dynamic>('/a'), dio.get<dynamic>('/b'), dio.get<dynamic>('/c')]);
     await Future<void>.delayed(const Duration(milliseconds: 20));
     gate.complete();
@@ -99,7 +110,10 @@ void main() {
     final adapter = _Adapter([(_) => 401]);
     for (final err in [
       DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionTimeout),
-      DioException(requestOptions: RequestOptions(), response: Response(requestOptions: RequestOptions(), statusCode: 503)),
+      DioException(
+        requestOptions: RequestOptions(),
+        response: Response(requestOptions: RequestOptions(), statusCode: 503),
+      ),
     ]) {
       final dio = build(adapter, refresh: (_) async => throw err);
       await expectLater(dio.get<dynamic>('/x'), throwsA(isA<DioException>()));
@@ -110,9 +124,15 @@ void main() {
 
   test('refresh rejected (401/403) ends the session', () async {
     final adapter = _Adapter([(_) => 401]);
-    final dio = build(adapter, refresh: (_) async {
-      throw DioException(requestOptions: RequestOptions(), response: Response(requestOptions: RequestOptions(), statusCode: 401));
-    });
+    final dio = build(
+      adapter,
+      refresh: (_) async {
+        throw DioException(
+          requestOptions: RequestOptions(),
+          response: Response(requestOptions: RequestOptions(), statusCode: 401),
+        );
+      },
+    );
     await expectLater(dio.get<dynamic>('/x'), throwsA(isA<DioException>()));
     expect(cleared, 1);
   });

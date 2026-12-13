@@ -11,10 +11,12 @@ void main() {
         locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Builder(builder: (context) {
-          l10n = AppLocalizations.of(context);
-          return const SizedBox();
-        }),
+        home: Builder(
+          builder: (context) {
+            l10n = AppLocalizations.of(context);
+            return const SizedBox();
+          },
+        ),
       ),
     );
 

@@ -25,15 +25,32 @@ void main() {
     test('reads GeoJSON [lng, lat] the server sends', () {
       final p = placeLatLng({
         'name': 'Kazipet Junction',
-        'location': {'type': 'Point', 'coordinates': [79.5133, 17.9757]},
+        'location': {
+          'type': 'Point',
+          'coordinates': [79.5133, 17.9757],
+        },
       });
       expect(p, const LatLng(17.9757, 79.5133));
     });
     test('missing or broken location → null, never a crash', () {
       expect(placeLatLng(null), isNull);
       expect(placeLatLng({'name': 'x'}), isNull);
-      expect(placeLatLng({'location': {'coordinates': [79.5]}}), isNull);
-      expect(placeLatLng({'location': {'coordinates': [200, 17]}}), isNull);
+      expect(
+        placeLatLng({
+          'location': {
+            'coordinates': [79.5],
+          },
+        }),
+        isNull,
+      );
+      expect(
+        placeLatLng({
+          'location': {
+            'coordinates': [200, 17],
+          },
+        }),
+        isNull,
+      );
     });
     test('placeName falls back to address, then label', () {
       expect(placeName({'name': ' ', 'address': 'Hanamkonda'}, 'Pickup'), 'Hanamkonda');

@@ -36,6 +36,7 @@ class AuthRepository {
       final data = res.data ?? {};
       await _store.write(SecureStore.accessTokenKey, data['accessToken'] as String);
       await _store.write(SecureStore.refreshTokenKey, data['refreshToken'] as String);
+      await _store.write(SecureStore.phoneKey, phone);
     } catch (e) {
       throw mapDioError(e);
     }
@@ -61,6 +62,11 @@ class AuthRepository {
     await _store.clearSession();
   }
 }
+
+/// Phone saved at sign-in (null for sessions created before this was stored).
+final pilotPhoneProvider = FutureProvider.autoDispose<String?>(
+  (ref) => ref.watch(secureStoreProvider).read(SecureStore.phoneKey),
+);
 
 final authSessionProvider = FutureProvider<bool>((ref) {
   return ref.watch(authRepositoryProvider).hasSession();

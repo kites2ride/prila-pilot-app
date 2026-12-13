@@ -259,7 +259,13 @@
   "reasonRiderNotReachable": "Rider not reachable",
   "reasonPersonalEmergency": "Personal emergency",
   "reasonSenderRefused": "Sender refused to pay",
+  "reasonMalePassengerShakthi": "Male passenger on Shakthi booking",
+  "reasonNoPenalty": "No penalty",
   "reasonOther": "Other",
+  "shakthiOnlyModeTitle": "Shakthi-Only Mode",
+  "shakthiOnlyModeSubtitle": "Receive rides only from women passengers",
+  "shakthiDaytimeParcels": "Allow daytime parcels (6 AM – 7 PM)",
+  "safetyPausedBanner": "Account paused pending safety verification. Contact support.",
   "reasonOtherHint": "Tell us the reason",
   "keepRide": "Keep ride",
   "rideCancelledReassign": "Ride cancelled. We are finding the rider another pilot.",
@@ -358,5 +364,60 @@
   },
   "sos": "SOS",
   "avgPerDay": "Avg / day",
-  "bestDay": "Best day"
+  "bestDay": "Best day",
+  "helloName": "Hello, {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsBasedOn": "Based on {count, plural, =1{1 review} other{{count} reviews}}",
+  "@reviewsBasedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTagPolite": "Polite",
+  "reviewTagSafe": "Safe driving",
+  "reviewTagOnTime": "On time",
+  "reviewTagClean": "Clean vehicle",
+  "reviewTagKnewRoute": "Knew the route",
+  "reviewTagRude": "Rude",
+  "reviewTagUnsafe": "Unsafe driving",
+  "reviewTagExtraMoney": "Asked extra money",
+  "reviewTagLate": "Late",
+  "reviewTagDirty": "Dirty vehicle",
+  "reviewTagWrongRoute": "Wrong route",
+  "yourVehicle": "Your vehicle",
+  "kycApprovedBadge": "KYC Approved",
+  "kycInReviewBadge": "KYC in review",
+  "kycRejectedBadge": "KYC rejected",
+  "cashDuesAmount": "Cash dues {amount}",
+  "@cashDuesAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noCashDues": "No cash dues",
+  "kycAndDocuments": "KYC & Documents",
+  "payoutBankDetails": "Payout & bank details",
+  "helpSupport": "Help & Support",
+  "payoutNotSet": "Not set up yet",
+  "gpsOffGraceTitle": "Location is off",
+  "gpsOffGraceBody": "Turn on GPS within 45 seconds or you will be set Offline.",
+  "gpsAutoOfflineTitle": "You are now Offline",
+  "gpsAutoOfflineBody": "You were switched Offline because GPS was turned off.",
+  "gpsActiveRideTitle": "Active trip: GPS is off",
+  "gpsActiveRideBody": "Turn on location to keep sharing your trip route.",
+  "gpsBannerGrace": "GPS is off · you will go Offline soon",
+  "gpsBannerActiveRide": "GPS is off · riders cannot see your trip route",
+  "turnOnGps": "Turn on GPS",
+  "gpsNeededPromptTitle": "GPS is off",
+  "gpsNeededPromptBody": "Turn on GPS to go Online and receive rides."
 }

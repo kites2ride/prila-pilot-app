@@ -580,7 +580,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonSenderRefused => 'Sender refused to pay';
 
   @override
+  String get reasonMalePassengerShakthi => 'Male passenger on Shakthi booking';
+
+  @override
+  String get reasonNoPenalty => 'No penalty';
+
+  @override
   String get reasonOther => 'Other';
+
+  @override
+  String get shakthiOnlyModeTitle => 'Shakthi-Only Mode';
+
+  @override
+  String get shakthiOnlyModeSubtitle =>
+      'Receive rides only from women passengers';
+
+  @override
+  String get shakthiDaytimeParcels => 'Allow daytime parcels (6 AM – 7 PM)';
+
+  @override
+  String get safetyPausedBanner =>
+      'Account paused pending safety verification. Contact support.';
 
   @override
   String get reasonOtherHint => 'Tell us the reason';
@@ -768,4 +788,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bestDay => 'Best day';
+
+  @override
+  String helloName(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String reviewsBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return 'Based on $_temp0';
+  }
+
+  @override
+  String get reviewTagPolite => 'Polite';
+
+  @override
+  String get reviewTagSafe => 'Safe driving';
+
+  @override
+  String get reviewTagOnTime => 'On time';
+
+  @override
+  String get reviewTagClean => 'Clean vehicle';
+
+  @override
+  String get reviewTagKnewRoute => 'Knew the route';
+
+  @override
+  String get reviewTagRude => 'Rude';
+
+  @override
+  String get reviewTagUnsafe => 'Unsafe driving';
+
+  @override
+  String get reviewTagExtraMoney => 'Asked extra money';
+
+  @override
+  String get reviewTagLate => 'Late';
+
+  @override
+  String get reviewTagDirty => 'Dirty vehicle';
+
+  @override
+  String get reviewTagWrongRoute => 'Wrong route';
+
+  @override
+  String get yourVehicle => 'Your vehicle';
+
+  @override
+  String get kycApprovedBadge => 'KYC Approved';
+
+  @override
+  String get kycInReviewBadge => 'KYC in review';
+
+  @override
+  String get kycRejectedBadge => 'KYC rejected';
+
+  @override
+  String cashDuesAmount(String amount) {
+    return 'Cash dues $amount';
+  }
+
+  @override
+  String get noCashDues => 'No cash dues';
+
+  @override
+  String get kycAndDocuments => 'KYC & Documents';
+
+  @override
+  String get payoutBankDetails => 'Payout & bank details';
+
+  @override
+  String get helpSupport => 'Help & Support';
+
+  @override
+  String get payoutNotSet => 'Not set up yet';
+
+  @override
+  String get gpsOffGraceTitle => 'Location is off';
+
+  @override
+  String get gpsOffGraceBody =>
+      'Turn on GPS within 45 seconds or you will be set Offline.';
+
+  @override
+  String get gpsAutoOfflineTitle => 'You are now Offline';
+
+  @override
+  String get gpsAutoOfflineBody =>
+      'You were switched Offline because GPS was turned off.';
+
+  @override
+  String get gpsActiveRideTitle => 'Active trip: GPS is off';
+
+  @override
+  String get gpsActiveRideBody =>
+      'Turn on location to keep sharing your trip route.';
+
+  @override
+  String get gpsBannerGrace => 'GPS is off · you will go Offline soon';
+
+  @override
+  String get gpsBannerActiveRide =>
+      'GPS is off · riders cannot see your trip route';
+
+  @override
+  String get turnOnGps => 'Turn on GPS';
+
+  @override
+  String get gpsNeededPromptTitle => 'GPS is off';
+
+  @override
+  String get gpsNeededPromptBody =>
+      'Turn on GPS to go Online and receive rides.';
 }

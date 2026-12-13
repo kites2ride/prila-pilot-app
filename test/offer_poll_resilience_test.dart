@@ -26,7 +26,10 @@ class _FakeRepo implements PilotRideRepository {
 
 void main() {
   test('a failed poll keeps the offer / ride; only a confirmed empty 200 clears it', () async {
-    final repo = _FakeRepo()..offersList = [{'id': 'r1', 'status': 'searching'}];
+    final repo = _FakeRepo()
+      ..offersList = [
+        {'id': 'r1', 'status': 'searching'},
+      ];
     final c = ProviderContainer(overrides: [pilotRideRepositoryProvider.overrideWithValue(repo)]);
     addTearDown(c.dispose);
     final ctl = c.read(pilotOfferProvider.notifier);

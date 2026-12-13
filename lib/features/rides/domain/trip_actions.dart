@@ -7,8 +7,12 @@ abstract final class CancelReason {
   static const riderNotReachable = 'rider_not_reachable';
   static const personalEmergency = 'personal_emergency';
   static const senderRefusedPayment = 'sender_refused_payment';
+  /// Prila Shakthi ride only: a man boarded. Penalty-free.
+  static const malePassengerOnShakthi = 'MALE_PASSENGER_ON_SHAKTHI';
   static const other = 'other';
 }
+
+bool isShakthi(Map<String, dynamic>? ride) => ride?['shakthiRequested'] == true;
 
 bool isParcel(Map<String, dynamic>? ride) => ride?['serviceType'] == 'parcel';
 
@@ -28,6 +32,7 @@ List<String> cancelReasonsFor(TripStage stage, Map<String, dynamic>? ride) {
     if (stage == TripStage.toPickup) CancelReason.pickupTooFar,
     CancelReason.riderNotReachable,
     CancelReason.personalEmergency,
+    if (isShakthi(ride)) CancelReason.malePassengerOnShakthi,
     // Sender refusing the fare can only happen face to face, at pickup.
     if (stage == TripStage.atPickup && paysAtPickup(ride)) CancelReason.senderRefusedPayment,
     CancelReason.other,

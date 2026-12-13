@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pilot/core/widgets/skeletons.dart';
+import 'package:pilot/core/motion/prila_motion.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
@@ -36,7 +38,7 @@ class _KycPageState extends ConsumerState<KycPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.obHubTitle)),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListSkeleton(hero: false, rows: 6, padding: EdgeInsets.all(20)),
         error: (_, _) => ErrorState(message: l10n.errorGeneric, onRetry: () => ref.invalidate(kycStatusProvider)),
         data: (s) {
           final payout = s.payoutSet;
@@ -51,7 +53,8 @@ class _KycPageState extends ConsumerState<KycPage> {
                   _Banner(text: l10n.kycRejectReason(s.rejectReason!)),
                 ],
                 const SizedBox(height: 16),
-                for (final d in s.documents) _DocRow(doc: d, onTap: () => context.push('/kyc/doc/${d.id}')),
+                for (final (i, d) in s.documents.indexed)
+                  _DocRow(doc: d, onTap: () => context.push('/kyc/doc/${d.id}')).prilaEnter(context, index: i),
                 const SizedBox(height: 8),
                 _SimpleRow(
                   icon: Icons.account_balance_outlined,

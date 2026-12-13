@@ -4,9 +4,14 @@ import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/prila_slide_button.dart';
 
 Widget _host(Widget child, {ThemeData? theme}) => MaterialApp(
-      theme: theme ?? PrilaTheme.light(),
-      home: Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: Center(child: child))),
-    );
+  theme: theme ?? PrilaTheme.light(),
+  home: Scaffold(
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(child: child),
+    ),
+  ),
+);
 
 void main() {
   const width = 300.0; // track width inside the 16dp padding on a 332dp screen
@@ -25,14 +30,18 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var calls = 0;
-    await tester.pumpWidget(_host(PrilaSlideButton(
-      label: 'Slide to Accept',
-      onSlideComplete: () async {
-        calls++;
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        return true;
-      },
-    )));
+    await tester.pumpWidget(
+      _host(
+        PrilaSlideButton(
+          label: 'Slide to Accept',
+          onSlideComplete: () async {
+            calls++;
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+            return true;
+          },
+        ),
+      ),
+    );
     final travel = width - 50 - 8;
     await drag(tester, travel * 0.8);
     expect(calls, 1);
@@ -49,13 +58,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var calls = 0;
-    await tester.pumpWidget(_host(PrilaSlideButton(
-      label: 'Slide to Arrive',
-      onSlideComplete: () async {
-        calls++;
-        return true;
-      },
-    )));
+    await tester.pumpWidget(
+      _host(
+        PrilaSlideButton(
+          label: 'Slide to Arrive',
+          onSlideComplete: () async {
+            calls++;
+            return true;
+          },
+        ),
+      ),
+    );
     final before = tester.getCenter(find.byIcon(Icons.double_arrow_rounded)).dx;
     await drag(tester, (width - 58) * 0.5);
     await tester.pumpAndSettle();
@@ -68,14 +81,19 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var calls = 0;
-    await tester.pumpWidget(_host(PrilaSlideButton(
-      label: 'Slide to Complete Ride',
-      trackColor: const Color(0xFFFFFFFF),
-      onSlideComplete: () async {
-        calls++;
-        return calls > 1; // first attempt fails, second works
-      },
-    ), theme: PrilaTheme.dark()));
+    await tester.pumpWidget(
+      _host(
+        PrilaSlideButton(
+          label: 'Slide to Complete Ride',
+          trackColor: const Color(0xFFFFFFFF),
+          onSlideComplete: () async {
+            calls++;
+            return calls > 1; // first attempt fails, second works
+          },
+        ),
+        theme: PrilaTheme.dark(),
+      ),
+    );
     final start = tester.getCenter(find.byIcon(Icons.double_arrow_rounded)).dx;
     await drag(tester, (width - 58) * 0.9);
     await tester.pumpAndSettle();

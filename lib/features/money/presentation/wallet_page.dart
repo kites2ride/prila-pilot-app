@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pilot/core/widgets/skeletons.dart';
+import 'package:pilot/core/motion/prila_motion.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
@@ -72,7 +74,7 @@ class _WalletPageState extends ConsumerState<WalletPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.walletTab)),
       body: wallet.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListSkeleton(rows: 3),
         error: (e, _) => ErrorState(message: e.toString(), onRetry: () => ref.invalidate(walletProvider)),
         data: (w) {
           return ListView(
@@ -98,7 +100,7 @@ class _WalletPageState extends ConsumerState<WalletPage> {
                     ),
                   ],
                 ),
-              ),
+              ).prilaEnter(context),
               const SizedBox(height: 16),
               Text(l10n.requestPayout, style: Theme.of(context).textTheme.titleMedium),
               TextField(controller: _amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.amountInr)),
@@ -117,20 +119,20 @@ class _WalletPageState extends ConsumerState<WalletPage> {
               Text(l10n.payoutHistory, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               payouts.when(
-                loading: () => const LinearProgressIndicator(),
+                loading: () => const Column(children: [SkeletonRow(), SkeletonRow(), SkeletonRow()]),
                 error: (e, _) => Text(e.toString()),
                 data: (p) {
                   final items = (p['items'] as List?) ?? [];
                   if (items.isEmpty) return Text(l10n.emptyGeneric);
                   return Column(
                     children: [
-                      for (final raw in items)
+                      for (final (i, raw) in items.indexed)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(_inr(((raw as Map)['amountPaise'] as num?)?.toInt())),
                           subtitle: Text(raw['status']?.toString() ?? ''),
                           trailing: Text(raw['method']?.toString() ?? ''),
-                        ),
+                        ).prilaEnter(context, index: i),
                     ],
                   );
                 },
