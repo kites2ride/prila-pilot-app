@@ -83,7 +83,8 @@ class PilotReadinessCard extends ConsumerWidget {
                   ),
                   if (kyc != null) ...[
                     const SizedBox(width: 8),
-                    Flexible(child: KycBadgePill(badge: badge)),
+                    // Capped, not Flexible: a Flexible pill took half the row and cut the plate number.
+                    ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: KycBadgePill(badge: badge)),
                   ],
                 ],
               ),

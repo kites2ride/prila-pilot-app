@@ -33,6 +33,7 @@ class _EarningsChartState extends State<EarningsChart> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
+    final loc = AppLocalizations.of(context).localeName; // weekday / month names in the pilot's language
     final series = widget.series;
     if (series.length < 2) return const SizedBox.shrink();
 
@@ -47,9 +48,9 @@ class _EarningsChartState extends State<EarningsChart> {
 
     String labelFor(int i) {
       final d = series[i].day;
-      if (!dense) return DateFormat('E').format(d);
+      if (!dense) return DateFormat('E', loc).format(d);
       // Month view: a label every 5th day, plus the first one.
-      return (i == 0 || i % 5 == 0 || i == series.length - 1) ? DateFormat('d MMM').format(d) : '';
+      return (i == 0 || i % 5 == 0 || i == series.length - 1) ? DateFormat('d MMM', loc).format(d) : '';
     }
 
     return Column(
@@ -63,7 +64,7 @@ class _EarningsChartState extends State<EarningsChart> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    DateFormat('EEE, d MMM').format(series[sel].day),
+                    DateFormat('EEE, d MMM', loc).format(series[sel].day),
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: colors.muted),
                   ),
                   Text(
@@ -120,7 +121,7 @@ class _EarningsChartState extends State<EarningsChart> {
                           child: Semantics(
                             button: true,
                             selected: i == sel,
-                            label: '${DateFormat('EEE, d MMM').format(series[i].day)} ${_inr(series[i].paise)}',
+                            label: '${DateFormat('EEE, d MMM', loc).format(series[i].day)} ${_inr(series[i].paise)}',
                             child: Column(
                               children: [
                                 SizedBox(
@@ -183,7 +184,7 @@ class _EarningsChartState extends State<EarningsChart> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${l10n.bestDay}: ${DateFormat('EEE, d MMM').format(series[bestIdx].day)} • ${_inr(maxPaise)}',
+                  '${l10n.bestDay}: ${DateFormat('EEE, d MMM', loc).format(series[bestIdx].day)} • ${_inr(maxPaise)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: colors.muted),

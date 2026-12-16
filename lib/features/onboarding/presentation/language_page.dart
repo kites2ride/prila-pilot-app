@@ -19,6 +19,10 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
 
   static const _options = [('en', 'English'), ('te', 'తెలుగు')];
 
+  /// Shown before a language is chosen, so it names both. In English the two halves are identical, so say it once.
+  static String _bilingualTitle(String local) =>
+      local == 'Choose your language' ? 'Choose your language / మీ భాషను ఎంచుకోండి' : 'Choose your language / $local';
+
   @override
   Widget build(BuildContext context) {
     final colors = context.prilaColors;
@@ -31,7 +35,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 24),
-              Text('Choose your language / ${l10n.obLangTitle}',
+              Text(_bilingualTitle(l10n.obLangTitle),
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 24),
               for (final o in _options)

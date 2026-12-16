@@ -99,7 +99,14 @@ void main() {
       },
     );
     final calls = Future.wait([dio.get<dynamic>('/a'), dio.get<dynamic>('/b'), dio.get<dynamic>('/c')]);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    // Release the refresh only once all three requests have hit the server and are queued behind the lock.
+    // A fixed 20 ms sleep was a race: on a busy machine the third 401 arrived after the gate opened and
+    // triggered a second refresh.
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (adapter.seen.length < 3 && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // let the 401 handlers reach the lock
     gate.complete();
     final results = await calls;
     expect(results.map((r) => r.statusCode), everyElement(200));

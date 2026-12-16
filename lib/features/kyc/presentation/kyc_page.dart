@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:pilot/core/widgets/skeletons.dart';
 import 'package:pilot/core/motion/prila_motion.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
+import 'package:pilot/features/support/domain/help_context.dart';
+import 'package:pilot/features/support/presentation/help_button.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
@@ -20,6 +22,16 @@ class KycPage extends ConsumerStatefulWidget {
 }
 
 class _KycPageState extends ConsumerState<KycPage> {
+  /// Opens the capture flow for one document. On a successful save the status is refreshed at once and
+  /// the pilot is told the document went for verification.
+  Future<void> _openDoc(KycDoc doc) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AppLocalizations.of(context).docSentForReview;
+    final saved = await context.push<bool>('/kyc/doc/${doc.id}');
+    ref.invalidate(kycStatusProvider);
+    if (saved == true) messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -30,13 +42,13 @@ class _KycPageState extends ConsumerState<KycPage> {
     ref.listen(kycStatusProvider, (_, next) {
       final s = next.valueOrNull;
       if (s == null) return;
-      if (s.isApproved) context.go('/home');
-      if (s.isPending) context.go('/kyc-review');
+      if (s.isApproved) return context.go('/home');
+      if (s.isPending) return context.go('/kyc-review');
       if (!s.profile.complete) context.go('/onboarding/details');
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.obHubTitle)),
+      appBar: AppBar(title: Text(l10n.obHubTitle), actions: const [HelpIconButton(help: HelpContext.kyc())]),
       body: async.when(
         loading: () => const ListSkeleton(hero: false, rows: 6, padding: EdgeInsets.all(20)),
         error: (_, _) => ErrorState(message: l10n.errorGeneric, onRetry: () => ref.invalidate(kycStatusProvider)),
@@ -48,13 +60,20 @@ class _KycPageState extends ConsumerState<KycPage> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(l10n.obHubSub, style: text.bodyMedium?.copyWith(color: colors.muted)),
-                if (s.isRejected && s.rejectReason != null) ...[
+                if (s.isRejected && (s.rejectReason ?? '').isNotEmpty) ...[
                   const SizedBox(height: 12),
                   _Banner(text: l10n.kycRejectReason(s.rejectReason!)),
                 ],
                 const SizedBox(height: 16),
                 for (final (i, d) in s.documents.indexed)
-                  _DocRow(doc: d, onTap: () => context.push('/kyc/doc/${d.id}')).prilaEnter(context, index: i),
+                  _DocRow(
+                    doc: d,
+                    fallbackReason: s.rejectReason,
+                    // While the application is rejected only flagged documents may change; the server
+                    // answers 409 KYC_DOC_LOCKED for the rest.
+                    locked: s.isRejected && !d.isRejectedDoc,
+                    onTap: () => _openDoc(d),
+                  ).prilaEnter(context, index: i),
                 const SizedBox(height: 8),
                 _SimpleRow(
                   icon: Icons.account_balance_outlined,
@@ -98,33 +117,102 @@ class _Banner extends StatelessWidget {
 }
 
 class _DocRow extends StatelessWidget {
-  const _DocRow({required this.doc, required this.onTap});
+  const _DocRow({
+    required this.doc,
+    required this.onTap,
+    this.locked = false,
+    this.fallbackReason,
+  });
   final KycDoc doc;
   final VoidCallback onTap;
+
+  /// Read-only: no edit / re-upload while another document is the one that was sent back.
+  final bool locked;
+
+  /// Application-level reason, used when the document carries none of its own.
+  final String? fallbackReason;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
+    final text = Theme.of(context).textTheme;
+    if (doc.isRejectedDoc) {
+      final reason = [doc.rejectReason, fallbackReason]
+          .whereType<String>()
+          .map((e) => e.trim())
+          .firstWhere((e) => e.isNotEmpty, orElse: () => l10n.defaultBlurryReason);
+      return Container(
+        key: ValueKey('kyc-doc-${doc.id}'),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: colors.danger.withValues(alpha: .06),
+          border: Border.all(color: colors.danger.withValues(alpha: .6)),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(doc.label, style: const TextStyle(fontWeight: FontWeight.w600))),
+                _StatusBadge(label: l10n.docBadgeRejected, color: colors.danger),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                border: Border.all(color: colors.danger.withValues(alpha: .6)),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.rejectionReasonLabel, style: text.labelMedium?.copyWith(color: colors.danger, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(reason, style: text.bodyMedium),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            PrilaPrimaryButton(label: l10n.reuploadDocument, onPressed: onTap),
+          ],
+        ),
+      );
+    }
+    final (icon, iconColor) = docStateIcon(context, doc.state);
+    final Widget trailing;
+    if (doc.isApprovedDoc) {
+      trailing = _StatusBadge(label: l10n.obPillApproved, color: colors.pickup);
+    } else if (doc.isPendingDoc) {
+      trailing = _StatusBadge(label: l10n.docBadgeUnderReview, color: DocPill.amberOf(context));
+    } else {
+      trailing = DocPill(state: doc.state, optional: !doc.required);
+    }
     return _SimpleRow(
-      icon: switch (doc.state) {
-        'action_needed' => Icons.error_outline,
-        'pending' => Icons.upload_file_outlined,
-        _ => Icons.check_circle,
-      },
-      iconColor: switch (doc.state) {
-        'action_needed' => colors.danger,
-        'pending' => null,
-        _ => colors.pickup,
-      },
+      icon: icon,
+      iconColor: iconColor,
       title: doc.label,
-      subtitle: doc.needsAction && doc.rejectReason != null ? l10n.obSentBack(doc.rejectReason!) : null,
-      subtitleColor: colors.danger,
-      danger: doc.needsAction,
-      trailing: DocPill(state: doc.state, optional: !doc.required),
-      onTap: onTap,
+      trailing: trailing,
+      onTap: locked ? null : onTap,
     );
   }
+}
+
+/// Flat status badge (tinted fill, no border).
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
+    child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
+  );
 }
 
 class _SimpleRow extends StatelessWidget {
@@ -135,35 +223,38 @@ class _SimpleRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.iconColor,
-    this.subtitleColor,
-    this.danger = false,
   });
 
   final IconData icon;
   final Color? iconColor;
   final String title;
   final String? subtitle;
-  final Color? subtitleColor;
   final Widget trailing;
-  final VoidCallback onTap;
-  final bool danger;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.prilaColors;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: danger ? colors.danger.withValues(alpha: .06) : null,
-        border: Border.all(color: danger ? colors.danger.withValues(alpha: .6) : colors.border),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: iconColor),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: subtitle == null ? null : Text(subtitle!, style: TextStyle(color: subtitleColor, fontWeight: FontWeight.w600)),
-        trailing: trailing,
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: BorderSide(color: colors.border),
+    );
+    // Material (not a coloured DecoratedBox) so the tap ripple and tint stay visible.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(icon, color: iconColor),
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle!, style: TextStyle(color: colors.muted, fontWeight: FontWeight.w500)),
+          trailing: trailing,
+        ),
       ),
     );
   }

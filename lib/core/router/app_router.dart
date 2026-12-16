@@ -29,14 +29,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(authSessionProvider, (_, __) => refresh.value++);
   ref.listen(bootstrapProvider, (_, __) => refresh.value++);
+  ref.listen(kycSyncTickProvider, (_, __) => refresh.value++);
 
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
     routes: [
       GoRoute(path: '/splash', builder: (_, __) => const SplashPage()),
-      GoRoute(path: '/permissions', builder: (_, __) => const PermissionsPage()),
-      GoRoute(path: '/login', builder: (_, __) => const PhoneLoginPage()),
+      GoRoute(
+        path: '/permissions',
+        builder: (_, __) => const PermissionsPage(),
+      ),
+      GoRoute(
+        path: '/login',
+        // `extra.phone` hands the number back from "Change number" when the OTP page has no back stack.
+        builder: (_, state) => PhoneLoginPage(initialPhone: (state.extra as Map<String, dynamic>?)?['phone'] as String?),
+      ),
       GoRoute(
         path: '/otp',
         builder: (_, state) {
@@ -48,23 +56,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(path: '/language', builder: (_, __) => const LanguagePage()),
-      GoRoute(path: '/onboarding/details', builder: (_, __) => const DetailsPage()),
+      GoRoute(
+        path: '/onboarding/details',
+        builder: (_, __) => const DetailsPage(),
+      ),
       GoRoute(path: '/kyc', builder: (_, __) => const KycPage()),
-      GoRoute(path: '/kyc/doc/:id', builder: (_, state) => DocCapturePage(docId: state.pathParameters['id']!)),
+      GoRoute(
+        path: '/kyc/doc/:id',
+        builder: (_, state) =>
+            DocCapturePage(docId: state.pathParameters['id']!),
+      ),
       GoRoute(path: '/kyc/rules', builder: (_, __) => const RulesPage()),
       GoRoute(path: '/payout', builder: (_, __) => const PayoutPage()),
       GoRoute(path: '/kyc-review', builder: (_, __) => const KycReviewPage()),
       GoRoute(path: '/home', builder: (_, __) => const PilotHomeShell()),
       GoRoute(
         path: '/ride/:id',
-        builder: (_, state) => ActiveRidePage(rideId: state.pathParameters['id']!),
+        builder: (_, state) =>
+            ActiveRidePage(rideId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/wallet', builder: (_, __) => const WalletPage()),
       GoRoute(path: '/account', builder: (_, __) => const PilotAccountPage()),
-      GoRoute(path: '/maintenance', builder: (_, __) => const MaintenancePage()),
+      GoRoute(
+        path: '/maintenance',
+        builder: (_, __) => const MaintenancePage(),
+      ),
       GoRoute(
         path: '/update',
-        builder: (_, state) => UpdatePage(requiredUpdate: state.uri.queryParameters['required'] == '1'),
+        builder: (_, state) => UpdatePage(
+          requiredUpdate: state.uri.queryParameters['required'] == '1',
+        ),
       ),
     ],
     redirect: (context, state) async {
@@ -72,12 +93,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (loc == '/splash') return null;
 
       final cfg = ref.read(bootstrapProvider).valueOrNull;
-      if (cfg != null && cfg.maintenanceEnabled && loc != '/maintenance') return '/maintenance';
+      if (cfg != null && cfg.maintenanceEnabled && loc != '/maintenance')
+        return '/maintenance';
 
       if (cfg != null && cfg.updateMode == 'required' && loc != '/update') {
         final info = await PackageInfo.fromPlatform();
         final build = int.tryParse(info.buildNumber) ?? 0;
-        if (cfg.minBuild > 0 && build < cfg.minBuild) return '/update?required=1';
+        if (cfg.minBuild > 0 && build < cfg.minBuild)
+          return '/update?required=1';
       }
 
       final store = ref.read(secureStoreProvider);
@@ -91,9 +114,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (language == null && loc != '/language') return '/language';
       if (language != null && loc == '/language' && perms == '1') return null;
 
-      if (perms != '1' && loc != '/permissions' && loc != '/language') return '/permissions';
-      if (perms == '1' && !authed && loc != '/login' && loc != '/otp') return '/login';
-      if (authed && (loc == '/login' || loc == '/otp' || loc == '/permissions')) {
+      if (perms != '1' && loc != '/permissions' && loc != '/language')
+        return '/permissions';
+      if (perms == '1' && !authed && loc != '/login' && loc != '/otp')
+        return '/login';
+      if (authed &&
+          (loc == '/login' || loc == '/otp' || loc == '/permissions')) {
         if (kyc == 'approved') return '/home';
         if (kyc == 'pending' || kyc == 'rejected') return '/kyc-review';
         return '/kyc';

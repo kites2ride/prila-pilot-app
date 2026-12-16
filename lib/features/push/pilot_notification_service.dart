@@ -9,7 +9,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Versioned Android channels. Must match the channel ids the backend sends in FCM payloads.
 abstract final class PilotChannels {
-  static const incoming = 'prila_pilot_incoming_v1';
+  /// Alarm-grade channel (a channel's sound/usage is fixed once created, hence the new versioned id).
+  static const incoming = 'prila_ride_requests_alarm_v1';
+  static const incomingLegacy = 'prila_pilot_incoming_v1';
   static const duty = 'prila_pilot_duty_v1';
   static const trips = 'prila_pilot_trips_v1';
   static const chat = 'prila_pilot_chat_v1';
@@ -44,6 +46,7 @@ Future<void> initPilotNotifications({PilotNotificationTap? onTap}) async {
     onDidReceiveBackgroundNotificationResponse: pilotNotificationTapBackground,
   );
   final impl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  await impl?.deleteNotificationChannel(PilotChannels.incomingLegacy);
   await impl?.createNotificationChannel(
     AndroidNotificationChannel(
       PilotChannels.incoming,
@@ -113,6 +116,8 @@ Future<void> pilotFirebaseMessagingBackgroundHandler(RemoteMessage message) asyn
     await initPilotNotifications();
     switch (message.data['type']) {
       case 'INCOMING_RIDE_REQUEST':
+        // Background isolate: the native MethodChannel alarm is not reachable here, so the
+        // insistent alarm-channel notification (FLAG_INSISTENT) is what rings until acted upon.
         await showIncomingRideAlert(message.data);
       case 'RIDE_REQUEST_DISMISS':
         await cancelIncomingRideAlert(message.data['rideId']?.toString());
@@ -155,7 +160,7 @@ Future<void> showIncomingRideAlert(Map<String, dynamic> data) async {
         color: const Color(0xFF6D28D9),
         importance: Importance.max,
         priority: Priority.max,
-        category: AndroidNotificationCategory.call,
+        category: AndroidNotificationCategory.alarm,
         fullScreenIntent: true,
         ongoing: true,
         autoCancel: false,
@@ -172,7 +177,11 @@ Future<void> showIncomingRideAlert(Map<String, dynamic> data) async {
           AndroidNotificationAction('skip', 'Skip', showsUserInterface: true),
         ],
       ),
-      iOS: const DarwinNotificationDetails(interruptionLevel: InterruptionLevel.timeSensitive),
+      iOS: const DarwinNotificationDetails(
+        presentSound: true,
+        sound: 'ride_request.wav', // bundled in the Runner target; Time Sensitive breaks through Focus / DND
+        interruptionLevel: InterruptionLevel.timeSensitive,
+      ),
     ),
     payload: jsonEncode(data),
   );

@@ -54,7 +54,7 @@ void main() {
       testWidgets(
         'Reviews renders clean copy, no overflow at 1.3x, 320dp (${entry.key}, ${locale.languageCode})',
         (tester) async {
-          tester.view.physicalSize = const Size(320 * 3, 640 * 3);
+          tester.view.physicalSize = const Size(320 * 3, 1400 * 3); // tall: list is lazy
           tester.view.devicePixelRatio = 3;
           addTearDown(tester.view.reset);
 
@@ -65,15 +65,16 @@ void main() {
 
           expect(tester.takeException(), isNull);
           if (locale.languageCode == 'en') {
-            expect(find.text('Based on 1 review'), findsOneWidget);
-            expect(find.text('On time'), findsOneWidget);
-            expect(find.text('Knew the route'), findsOneWidget);
+            expect(find.text('Based on 1 rated trip'), findsOneWidget);
+            expect(find.text('On time'), findsNWidgets(2)); // compliment chip + review tag
+            expect(find.text('Knew the route'), findsNWidgets(2));
             expect(find.text('Late'), findsOneWidget);
             expect(find.text('Brand new tag'), findsOneWidget);
             expect(find.text('Bike'), findsOneWidget);
             expect(find.textContaining('on_time'), findsNothing);
-            expect(find.textContaining('693V'), findsNothing);
-            expect(find.textContaining('506001'), findsNothing);
+            expect(find.textContaining('Hanamkonda'), findsNothing);
+            expect(find.textContaining('Kazipet'), findsNothing);
+            expect(find.textContaining('Dec'), findsNothing);
           }
         },
       );

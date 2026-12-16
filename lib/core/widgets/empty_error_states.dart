@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pilot/l10n/app_localizations.dart';
 import 'package:pilot/core/theme/prila_colors.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
@@ -77,7 +78,7 @@ class ErrorState extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              PrilaPrimaryButton(label: 'Retry', onPressed: onRetry),
+              PrilaPrimaryButton(label: AppLocalizations.of(context).retry, onPressed: onRetry),
             ],
           ],
         ),
@@ -151,6 +152,8 @@ class _ShimmerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = colors.border;
     final highlight = colors.surface.withValues(alpha: 0.9);
+    // Flat pulse (no gradient): the bar eases base -> highlight -> base once per loop.
+    final pulse = Color.lerp(base, highlight, 1 - (2 * t - 1).abs())!;
     return Align(
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
@@ -159,11 +162,7 @@ class _ShimmerBar extends StatelessWidget {
           height: height,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            gradient: LinearGradient(
-              begin: Alignment(-1 + 2 * t, 0),
-              end: Alignment(1 + 2 * t, 0),
-              colors: [base, highlight, base],
-            ),
+            color: pulse,
           ),
         ),
       ),

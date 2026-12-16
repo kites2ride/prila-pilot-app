@@ -66,7 +66,8 @@ class PrilaColors extends ThemeExtension<PrilaColors> {
     muted: Color(0xFF9CA3AF),
     pickup: Color(0xFF16A34A),
     drop: Color(0xFFE11D48),
-    danger: Color(0xFFE11D48),
+    // Lighter rose than light mode: E11D48 is only ~3.8:1 on the dark background (too low for 12-14px text).
+    danger: Color(0xFFF43F5E),
     background: Color(0xFF0B0F17),
     surface: Color(0xFF161618),
     raised: Color(0xFF1C1C1E),

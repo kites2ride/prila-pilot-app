@@ -10,7 +10,9 @@ import 'package:pilot/core/config/bootstrap_provider.dart';
 import 'package:pilot/features/push/data/devices_repository.dart';
 import 'package:pilot/features/push/topic_subscription.dart';
 import 'package:pilot/features/push/pilot_notification_service.dart';
+import 'package:pilot/features/push/ride_alarm_service.dart';
 import 'package:pilot/features/push/ride_alert_sound.dart';
+import 'package:pilot/features/rides/application/pilot_ride_session.dart';
 
 var _listenersWired = false;
 
@@ -60,10 +62,14 @@ Future<void> bootstrapPush(WidgetRef ref) async {
     FirebaseMessaging.onMessage.listen((m) {
       switch (m.data['type']) {
         case 'INCOMING_RIDE_REQUEST':
-          break; // the app is open: the live offer sheet (2 s poll) already rings
+          // App open: ring now rather than waiting for the next 2 s offer poll. Same idempotent
+          // service as the poll, so the two triggers never double-start the audio.
+          if (ref.read(pilotOnlineProvider) && remainingOfferMs(m.data) > 0) {
+            ref.read(rideAlarmServiceProvider).start();
+          }
         case 'RIDE_REQUEST_DISMISS':
           cancelIncomingRideAlert(m.data['rideId']?.toString());
-          RideAlertSound.instance.stop();
+          ref.read(rideAlarmServiceProvider).stop(); // customer cancelled / taken by another pilot
         default:
           showPilotNotification(m);
       }

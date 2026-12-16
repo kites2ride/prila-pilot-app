@@ -24,7 +24,19 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   final _ifsc = TextEditingController();
   final _upi = TextEditingController();
   var _busy = false;
+  var _touchedMethod = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open on the method already saved (UPI pilots used to see an empty Bank form).
+    ref.read(payoutProvider.future).then((p) {
+      if (mounted && !_touchedMethod && p.set && (p.method == 'upi' || p.method == 'bank')) {
+        setState(() => _method = p.method!);
+      }
+    }).catchError((_) {});
+  }
 
   @override
   void dispose() {
@@ -91,7 +103,10 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
               ButtonSegment(value: 'upi', label: Text(l10n.obUpi)),
             ],
             selected: {_method},
-            onSelectionChanged: (s) => setState(() => _method = s.first),
+            onSelectionChanged: (s) => setState(() {
+              _touchedMethod = true;
+              _method = s.first;
+            }),
           ),
           const SizedBox(height: 16),
           if (_method == 'bank') ...[

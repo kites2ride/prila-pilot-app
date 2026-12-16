@@ -73,7 +73,36 @@ class PrilaTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
+        titleSpacing: 20, // same left edge as page content (20dp padding)
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: colors.primary,
+        ),
         systemOverlayStyle: overlayFor(brightness),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? colors.primary : colors.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? colors.onPrimary : colors.primary,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
+          textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600)),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surface,
+        selectedColor: colors.primary,
+        checkmarkColor: colors.onPrimary,
+        side: BorderSide(color: colors.border),
+        shape: const StadiumBorder(),
+        labelStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600, color: colors.primary),
+        secondaryLabelStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600, color: colors.onPrimary),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       ),
       cardTheme: CardThemeData(
         color: colors.surface,

@@ -143,20 +143,56 @@ abstract class AppLocalizations {
   /// No description provided for @otpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter OTP'**
+  /// **'Enter the 4-digit code sent to'**
   String get otpTitle;
-
-  /// No description provided for @otpSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Code sent to {phone}'**
-  String otpSubtitle(String phone);
 
   /// No description provided for @verifyOtp.
   ///
   /// In en, this message translates to:
   /// **'Verify'**
   String get verifyOtp;
+
+  /// No description provided for @resendOtpInSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {time}'**
+  String resendOtpInSeconds(String time);
+
+  /// No description provided for @resendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendOtp;
+
+  /// No description provided for @changePhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changePhoneNumber;
+
+  /// No description provided for @otpTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait before requesting another OTP.'**
+  String get otpTooManyAttempts;
+
+  /// No description provided for @otpResent.
+  ///
+  /// In en, this message translates to:
+  /// **'New code sent'**
+  String get otpResent;
+
+  /// No description provided for @otpSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the OTP. Please try again.'**
+  String get otpSendFailed;
+
+  /// No description provided for @otpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That OTP didn\'t work. Please check and try again.'**
+  String get otpInvalid;
 
   /// No description provided for @permissionsTitle.
   ///
@@ -211,6 +247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get later;
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
 
   /// No description provided for @requestTab.
   ///
@@ -323,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @obGenderNote.
   ///
   /// In en, this message translates to:
-  /// **'Used for Prila Shakti matching. We confirm it from your ID.'**
+  /// **'Used for Prila Shakthi matching. We confirm it from your ID.'**
   String get obGenderNote;
 
   /// No description provided for @obMale.
@@ -353,7 +395,7 @@ abstract class AppLocalizations {
   /// No description provided for @obReferralHint.
   ///
   /// In en, this message translates to:
-  /// **'Referral code (optional)'**
+  /// **'Enter referral code'**
   String get obReferralHint;
 
   /// No description provided for @obHubTitle.
@@ -920,6 +962,30 @@ abstract class AppLocalizations {
   /// **'Payout history'**
   String get payoutHistory;
 
+  /// No description provided for @payoutStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get payoutStatusPaid;
+
+  /// No description provided for @payoutStatusProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get payoutStatusProcessing;
+
+  /// No description provided for @payoutStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get payoutStatusPending;
+
+  /// No description provided for @payoutStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get payoutStatusFailed;
+
   /// No description provided for @payoutRequested.
   ///
   /// In en, this message translates to:
@@ -1340,6 +1406,78 @@ abstract class AppLocalizations {
   /// **'Trouble signing in? Contact Prila support.'**
   String get helpMessage;
 
+  /// No description provided for @loginHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Login help'**
+  String get loginHelpTitle;
+
+  /// No description provided for @helpNoOtpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not receiving OTP?'**
+  String get helpNoOtpTitle;
+
+  /// No description provided for @helpNoOtpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your signal, wait 30 seconds, and make sure SMS from unknown senders isn\'t blocked. Then tap Resend.'**
+  String get helpNoOtpBody;
+
+  /// No description provided for @helpChangedNumberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your mobile number?'**
+  String get helpChangedNumberTitle;
+
+  /// No description provided for @helpChangedNumberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support so your existing KYC account can be updated to your new number.'**
+  String get helpChangedNumberBody;
+
+  /// No description provided for @helpNewPilotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Prila Pilot?'**
+  String get helpNewPilotTitle;
+
+  /// No description provided for @helpNewPilotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After login, keep your Driving Licence, Vehicle RC and Aadhaar ready for KYC.'**
+  String get helpNewPilotBody;
+
+  /// No description provided for @callSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Support'**
+  String get callSupport;
+
+  /// No description provided for @whatsappSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Support'**
+  String get whatsappSupport;
+
+  /// No description provided for @whatsappSupportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi Prila Support, I need help logging into the Pilot app'**
+  String get whatsappSupportMessage;
+
+  /// No description provided for @supportCallUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the dialer. Please call Prila support from your phone.'**
+  String get supportCallUnavailable;
+
+  /// No description provided for @supportWhatsappUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp isn\'t available on this phone. Try calling support instead.'**
+  String get supportWhatsappUnavailable;
+
   /// No description provided for @consentPrefix.
   ///
   /// In en, this message translates to:
@@ -1658,6 +1796,48 @@ abstract class AppLocalizations {
   /// **'KYC rejected'**
   String get kycRejectedBadge;
 
+  /// No description provided for @kycActionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC action needed · Tap to re-upload rejected document'**
+  String get kycActionNeeded;
+
+  /// No description provided for @reuploadDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-upload Document'**
+  String get reuploadDocument;
+
+  /// No description provided for @rejectionReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get rejectionReasonLabel;
+
+  /// No description provided for @defaultBlurryReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo was unclear or blurry. Please upload a sharp, well-lit photo.'**
+  String get defaultBlurryReason;
+
+  /// No description provided for @docSentForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Document uploaded · Sent for verification'**
+  String get docSentForReview;
+
+  /// No description provided for @docBadgeUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Review'**
+  String get docBadgeUnderReview;
+
+  /// No description provided for @docBadgeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get docBadgeRejected;
+
   /// No description provided for @cashDuesAmount.
   ///
   /// In en, this message translates to:
@@ -1759,6 +1939,1158 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on GPS to go Online and receive rides.'**
   String get gpsNeededPromptBody;
+
+  /// No description provided for @rideAlertDndBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Do Not Disturb override'**
+  String get rideAlertDndBanner;
+
+  /// No description provided for @rideAlertDndBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'So ride requests can ring on Silent or Do Not Disturb'**
+  String get rideAlertDndBannerHint;
+
+  /// No description provided for @rideAlertDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get rideAlertDismiss;
+
+  /// No description provided for @rideAlertLowVolumeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn up the side volume button'**
+  String get rideAlertLowVolumeBanner;
+
+  /// No description provided for @rideAlertLowVolumeBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'So incoming ride alerts are audible'**
+  String get rideAlertLowVolumeBannerHint;
+
+  /// No description provided for @offerExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer expired'**
+  String get offerExpired;
+
+  /// No description provided for @rideTakenByOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride taken by another pilot'**
+  String get rideTakenByOther;
+
+  /// No description provided for @locationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission needed'**
+  String get locationPermissionTitle;
+
+  /// No description provided for @locationPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prila Pilot needs your location to show ride requests near you. Allow it in Settings to go online.'**
+  String get locationPermissionBody;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Check your connection and try again.'**
+  String get errorOffline;
+
+  /// No description provided for @errorLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this right now. Please try again.'**
+  String get errorLoadFailed;
+
+  /// No description provided for @maintenanceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again shortly.'**
+  String get maintenanceFallback;
+
+  /// No description provided for @earningsPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {trips, plural, =1{1 trip} other{{trips} trips}}'**
+  String earningsPill(String amount, int trips);
+
+  /// No description provided for @cashDuesLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash dues limit reached'**
+  String get cashDuesLimitReached;
+
+  /// No description provided for @recenterMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter map'**
+  String get recenterMap;
+
+  /// No description provided for @activeRideBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE RIDE · {status}'**
+  String activeRideBanner(String status);
+
+  /// No description provided for @dutyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'ON DUTY'**
+  String get dutyOn;
+
+  /// No description provided for @dutyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'OFF DUTY'**
+  String get dutyOff;
+
+  /// No description provided for @goButton.
+  ///
+  /// In en, this message translates to:
+  /// **'GO'**
+  String get goButton;
+
+  /// No description provided for @onlineFindingTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re online · Finding trips'**
+  String get onlineFindingTrips;
+
+  /// No description provided for @headingToPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to pickup'**
+  String get headingToPickup;
+
+  /// No description provided for @headingToDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading to drop'**
+  String get headingToDrop;
+
+  /// No description provided for @waitingForRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for rider'**
+  String get waitingForRider;
+
+  /// No description provided for @tagPolite.
+  ///
+  /// In en, this message translates to:
+  /// **'Polite'**
+  String get tagPolite;
+
+  /// No description provided for @tagOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get tagOnTime;
+
+  /// No description provided for @tagFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get tagFriendly;
+
+  /// No description provided for @fareBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare breakdown'**
+  String get fareBreakdown;
+
+  /// No description provided for @riderPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider pays'**
+  String get riderPays;
+
+  /// No description provided for @pickupLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup · {distance} · {eta}'**
+  String pickupLine(String distance, String eta);
+
+  /// No description provided for @dropLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop · {distance} · {eta}'**
+  String dropLine(String distance, String eta);
+
+  /// No description provided for @earningsPillToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {amount} · {trips, plural, =1{1 trip} other{{trips} trips}}'**
+  String earningsPillToday(String amount, int trips);
+
+  /// No description provided for @shakthiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Prila Shakthi'**
+  String get shakthiBadge;
+
+  /// No description provided for @promoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo'**
+  String get promoLabel;
+
+  /// No description provided for @welcomeBackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}'**
+  String welcomeBackName(String name);
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @reviewsRatedTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {count, plural, =1{1 rated trip} other{{count} rated trips}}'**
+  String reviewsRatedTrips(int count);
+
+  /// No description provided for @reviewsRollingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling average of your last 500 trips'**
+  String get reviewsRollingNote;
+
+  /// No description provided for @reviewsComplimentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider compliments'**
+  String get reviewsComplimentsTitle;
+
+  /// No description provided for @reviewsComplimentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Compliments from riders will show up here'**
+  String get reviewsComplimentsEmpty;
+
+  /// No description provided for @reviewsRecentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent feedback'**
+  String get reviewsRecentTitle;
+
+  /// No description provided for @reviewsRecentTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent trip'**
+  String get reviewsRecentTrip;
+
+  /// No description provided for @rideDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} Ride Details'**
+  String rideDetailsTitle(String vehicle);
+
+  /// No description provided for @rideIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride ID'**
+  String get rideIdLabel;
+
+  /// No description provided for @rideStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get rideStatusCompleted;
+
+  /// No description provided for @rideStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get rideStatusCancelled;
+
+  /// No description provided for @yourEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Earning'**
+  String get yourEarning;
+
+  /// No description provided for @rideDistanceTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km · {min} min'**
+  String rideDistanceTime(String km, String min);
+
+  /// No description provided for @earnFactNoCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'₹0 Commission'**
+  String get earnFactNoCommission;
+
+  /// No description provided for @earnFactCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% platform fee'**
+  String earnFactCommission(String percent);
+
+  /// No description provided for @earnFactPerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per km earned'**
+  String earnFactPerKm(String amount);
+
+  /// No description provided for @earnFactSurge.
+  ///
+  /// In en, this message translates to:
+  /// **'Surge received: {amount}'**
+  String earnFactSurge(String amount);
+
+  /// No description provided for @earnFactBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider boost received: {amount}'**
+  String earnFactBoost(String amount);
+
+  /// No description provided for @earnFactCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee for this trip'**
+  String get earnFactCancelled;
+
+  /// No description provided for @viewRateCard.
+  ///
+  /// In en, this message translates to:
+  /// **'View Rate Card'**
+  String get viewRateCard;
+
+  /// No description provided for @pickupDropInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and Drop info'**
+  String get pickupDropInfo;
+
+  /// No description provided for @pickupPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupPoint;
+
+  /// No description provided for @dropPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get dropPoint;
+
+  /// No description provided for @dropPointKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop {km} km'**
+  String dropPointKm(String km);
+
+  /// No description provided for @paymentInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment info'**
+  String get paymentInfo;
+
+  /// No description provided for @customerFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Fare'**
+  String get customerFare;
+
+  /// No description provided for @platformFeeCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform Fee / Commission'**
+  String get platformFeeCommission;
+
+  /// No description provided for @waitingCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting charge'**
+  String get waitingCharge;
+
+  /// No description provided for @surgeCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Surge'**
+  String get surgeCharge;
+
+  /// No description provided for @riderBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider boost'**
+  String get riderBoost;
+
+  /// No description provided for @totalEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Earning'**
+  String get totalEarning;
+
+  /// No description provided for @rateCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Card'**
+  String get rateCardTitle;
+
+  /// No description provided for @rateCardFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} rates used for this trip'**
+  String rateCardFor(String vehicle);
+
+  /// No description provided for @rateBaseFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Base fare'**
+  String get rateBaseFare;
+
+  /// No description provided for @ratePerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Per km'**
+  String get ratePerKm;
+
+  /// No description provided for @ratePerMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Per minute'**
+  String get ratePerMin;
+
+  /// No description provided for @rateMinimumFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum fare'**
+  String get rateMinimumFare;
+
+  /// No description provided for @rateWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting charge'**
+  String get rateWaiting;
+
+  /// No description provided for @rateWaitingOnTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on this trip'**
+  String rateWaitingOnTrip(String amount);
+
+  /// No description provided for @rateWaitingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Added when you wait at pickup'**
+  String get rateWaitingNone;
+
+  /// No description provided for @ratePlatformFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform fee'**
+  String get ratePlatformFee;
+
+  /// No description provided for @ratePlatformFeePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the fare'**
+  String ratePlatformFeePercent(String percent);
+
+  /// No description provided for @ratePlatformFeeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No platform fee on this trip'**
+  String get ratePlatformFeeNone;
+
+  /// No description provided for @rateCardFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates are the ones in force when this trip was booked. They can differ by city, vehicle and time.'**
+  String get rateCardFootnote;
+
+  /// No description provided for @rideNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this trip.'**
+  String get rideNotFound;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get supportTitle;
+
+  /// No description provided for @supportChooseTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a topic'**
+  String get supportChooseTopic;
+
+  /// No description provided for @supportRideBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Support will look at this trip when you contact them.'**
+  String get supportRideBannerBody;
+
+  /// No description provided for @supportLiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need live help?'**
+  String get supportLiveHelp;
+
+  /// No description provided for @supportWhatsappRideMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi Prila Support, I need help with Ride ID {id}'**
+  String supportWhatsappRideMessage(String id);
+
+  /// No description provided for @supportWhatsappPilotMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi Prila Support, I need help with the Pilot app'**
+  String get supportWhatsappPilotMessage;
+
+  /// No description provided for @faqRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to register & complete KYC'**
+  String get faqRegisterTitle;
+
+  /// No description provided for @faqRegisterIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go online once Prila approves your documents.'**
+  String get faqRegisterIntro;
+
+  /// No description provided for @faqRegisterStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your mobile number and enter the OTP.'**
+  String get faqRegisterStep1;
+
+  /// No description provided for @faqRegisterStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name and choose your vehicle type.'**
+  String get faqRegisterStep2;
+
+  /// No description provided for @faqRegisterStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload each document on the KYC screen. Keep it flat, sharp and in good light.'**
+  String get faqRegisterStep3;
+
+  /// No description provided for @faqRegisterStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your payout details and submit for review. We will notify you when you are approved.'**
+  String get faqRegisterStep4;
+
+  /// No description provided for @faqDocLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence (both sides)'**
+  String get faqDocLicence;
+
+  /// No description provided for @faqDocRc.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle RC'**
+  String get faqDocRc;
+
+  /// No description provided for @faqDocAadhaar.
+  ///
+  /// In en, this message translates to:
+  /// **'Aadhaar card (front and back)'**
+  String get faqDocAadhaar;
+
+  /// No description provided for @faqDocSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'A clear selfie'**
+  String get faqDocSelfie;
+
+  /// No description provided for @faqDocVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle photo with number plate visible'**
+  String get faqDocVehicle;
+
+  /// No description provided for @faqEarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How earnings & cash dues work'**
+  String get faqEarningsTitle;
+
+  /// No description provided for @faqEarningsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Earnings tab shows every trip and what you kept.'**
+  String get faqEarningsIntro;
+
+  /// No description provided for @faqEarningsStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Online trips: the fare minus Prila\'s platform fee is added to your wallet.'**
+  String get faqEarningsStep1;
+
+  /// No description provided for @faqEarningsStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash trips: you collect the fare from the customer. The platform fee is added to your dues.'**
+  String get faqEarningsStep2;
+
+  /// No description provided for @faqEarningsStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle dues from Wallet before they reach the limit. Above the limit you cannot go online.'**
+  String get faqEarningsStep3;
+
+  /// No description provided for @faqEarningsStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any trip in Earnings to see its fare, fee and total.'**
+  String get faqEarningsStep4;
+
+  /// No description provided for @faqOtpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not reachable / OTP help'**
+  String get faqOtpTitle;
+
+  /// No description provided for @faqOtpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait at the pickup point before you cancel.'**
+  String get faqOtpIntro;
+
+  /// No description provided for @faqOtpStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the customer from the trip screen and tell them where you are.'**
+  String get faqOtpStep1;
+
+  /// No description provided for @faqOtpStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the start OTP shown in the customer\'s app. Never start a trip without it.'**
+  String get faqOtpStep2;
+
+  /// No description provided for @faqOtpStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'If the OTP does not work, ask the customer to check they are on the latest trip.'**
+  String get faqOtpStep3;
+
+  /// No description provided for @faqOtpStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'If nobody comes after waiting, cancel the trip and choose \"Rider not reachable\".'**
+  String get faqOtpStep4;
+
+  /// No description provided for @faqIssueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a fare or trip issue'**
+  String get faqIssueTitle;
+
+  /// No description provided for @faqIssueIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the Ride ID so support can find the trip quickly.'**
+  String get faqIssueIntro;
+
+  /// No description provided for @faqIssueStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Earnings, tap the trip, then tap Help. The Ride ID is attached for you.'**
+  String get faqIssueStep1;
+
+  /// No description provided for @faqIssueStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what went wrong: fare, distance, payment or the customer\'s behaviour.'**
+  String get faqIssueStep2;
+
+  /// No description provided for @faqIssueStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Call or WhatsApp support from the buttons below.'**
+  String get faqIssueStep3;
+
+  /// No description provided for @faqIssueStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Never share your password or OTP with anyone, including support.'**
+  String get faqIssueStep4;
+
+  /// No description provided for @faqDocsNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents you need'**
+  String get faqDocsNeeded;
+
+  /// No description provided for @faqSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get faqSteps;
+
+  /// No description provided for @faqWasHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Was it helpful?'**
+  String get faqWasHelpful;
+
+  /// No description provided for @faqYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get faqYes;
+
+  /// No description provided for @faqNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get faqNo;
+
+  /// No description provided for @faqThanksYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for letting us know.'**
+  String get faqThanksYes;
+
+  /// No description provided for @faqThanksNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry about that. Call or message support and we will help.'**
+  String get faqThanksNo;
+
+  /// No description provided for @moreHelpTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'More help topics'**
+  String get moreHelpTopics;
+
+  /// No description provided for @mapsConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Maps inside the Prila Pilot App'**
+  String get mapsConsentTitle;
+
+  /// No description provided for @mapsConsentPoint1.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions open in your phone\'s maps app, with the route to your pickup or drop.'**
+  String get mapsConsentPoint1;
+
+  /// No description provided for @mapsConsentPoint2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is used only while you are online or on a trip.'**
+  String get mapsConsentPoint2;
+
+  /// No description provided for @mapsConsentPoint3.
+  ///
+  /// In en, this message translates to:
+  /// **'You can stop this anytime from your phone\'s settings.'**
+  String get mapsConsentPoint3;
+
+  /// No description provided for @mapsConsentPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Prila shares your live location only with the customer on your active trip.'**
+  String get mapsConsentPrivacy;
+
+  /// No description provided for @mapsConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I Agree'**
+  String get mapsConsentAgree;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @permAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permAllow;
+
+  /// No description provided for @permCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get permCancel;
+
+  /// No description provided for @permLocationSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access'**
+  String get permLocationSheetTitle;
+
+  /// No description provided for @permLocationSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prila needs your location to show you nearby trips and guide you to the customer. You can turn it on in Settings.'**
+  String get permLocationSheetBody;
+
+  /// No description provided for @obReferralClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear referral code'**
+  String get obReferralClear;
+
+  /// No description provided for @obReferralApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code applied'**
+  String get obReferralApplied;
+
+  /// No description provided for @obReferralInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This referral code isn\'t valid. Check it and try again.'**
+  String get obReferralInvalid;
+
+  /// No description provided for @obReferralSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t use your own referral code.'**
+  String get obReferralSelf;
+
+  /// No description provided for @obReferralAlreadyOnboarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral codes can only be added when you first sign up.'**
+  String get obReferralAlreadyOnboarded;
+
+  /// No description provided for @obReferralAlreadyReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a referral code on your account.'**
+  String get obReferralAlreadyReferred;
+
+  /// No description provided for @referReferredWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Referred with code {code}'**
+  String referReferredWith(String code);
+
+  /// No description provided for @referAndEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer & Earn'**
+  String get referAndEarn;
+
+  /// No description provided for @referIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite fellow pilots & earn {amount} after they complete KYC and {rides, plural, =1{1 ride} other{{rides} rides}}'**
+  String referIntro(String amount, int rides);
+
+  /// No description provided for @referYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your referral code'**
+  String get referYourCode;
+
+  /// No description provided for @referCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Code'**
+  String get referCopy;
+
+  /// No description provided for @referCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get referCopied;
+
+  /// No description provided for @referShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share via WhatsApp'**
+  String get referShare;
+
+  /// No description provided for @referShareFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open WhatsApp. The message was copied, so you can paste it anywhere.'**
+  String get referShareFallback;
+
+  /// No description provided for @referStatInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get referStatInvited;
+
+  /// No description provided for @referStatQualified.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified'**
+  String get referStatQualified;
+
+  /// No description provided for @referStatEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get referStatEarned;
+
+  /// No description provided for @referInvitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited pilots'**
+  String get referInvitedTitle;
+
+  /// No description provided for @referEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitations yet'**
+  String get referEmptyTitle;
+
+  /// No description provided for @referEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your code with fellow pilots to start earning.'**
+  String get referEmptyBody;
+
+  /// No description provided for @referInvitedPilot.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited pilot'**
+  String get referInvitedPilot;
+
+  /// No description provided for @referProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total, plural, =1{1 ride} other{{total} rides}}'**
+  String referProgress(int done, int total);
+
+  /// No description provided for @referStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get referStatusPending;
+
+  /// No description provided for @referStatusQualified.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified'**
+  String get referStatusQualified;
+
+  /// No description provided for @referStatusCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward paid'**
+  String get referStatusCredited;
+
+  /// No description provided for @referStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not eligible'**
+  String get referStatusRejected;
+
+  /// No description provided for @supportHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpline'**
+  String get supportHelpline;
+
+  /// No description provided for @supportHoursLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Support hours: {hours}'**
+  String supportHoursLine(String hours);
+
+  /// No description provided for @supportRideIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride ID'**
+  String get supportRideIdLabel;
+
+  /// No description provided for @supportWhatsappKycMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi Prila Support, I need help with my KYC documents'**
+  String get supportWhatsappKycMessage;
+
+  /// No description provided for @faqRidesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides & dispatch'**
+  String get faqRidesTitle;
+
+  /// No description provided for @faqRidesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'How trip requests reach you and what to do on a trip.'**
+  String get faqRidesIntro;
+
+  /// No description provided for @faqRidesStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to get requests from customers near you. Only one request is shown at a time.'**
+  String get faqRidesStep1;
+
+  /// No description provided for @faqRidesStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept quickly. If another pilot accepts first, the request disappears from your screen.'**
+  String get faqRidesStep2;
+
+  /// No description provided for @faqRidesStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the trip steps: reach pickup, tap Arrived, enter the customer\'s OTP, then drop and collect.'**
+  String get faqRidesStep3;
+
+  /// No description provided for @faqSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get faqSafetyTitle;
+
+  /// No description provided for @faqSafetyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your safety comes first on every trip.'**
+  String get faqSafetyIntro;
+
+  /// No description provided for @faqSafetyStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'In an emergency tap SOS on the trip screen, then Emergency 112.'**
+  String get faqSafetyStep1;
+
+  /// No description provided for @faqSafetyStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you feel unsafe, stop the vehicle in a safe place and call the Prila helpline.'**
+  String get faqSafetyStep2;
+
+  /// No description provided for @faqSafetyStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Never share your OTP or password with anyone, including support.'**
+  String get faqSafetyStep3;
+
+  /// No description provided for @faqPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document photo tips'**
+  String get faqPhotosTitle;
+
+  /// No description provided for @faqPhotosIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Blurry or dark photos are the most common reason a document is sent back.'**
+  String get faqPhotosIntro;
+
+  /// No description provided for @faqPhotosStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the document flat on a plain surface in daylight or bright light.'**
+  String get faqPhotosStep1;
+
+  /// No description provided for @faqPhotosStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone steady and wait for the text to look sharp before you capture.'**
+  String get faqPhotosStep2;
+
+  /// No description provided for @faqPhotosStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid glare, shadows and fingers covering the corners. All four edges must be visible.'**
+  String get faqPhotosStep3;
+
+  /// No description provided for @faqPhotosStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'If a document is sent back, open KYC, tap it and upload a new photo.'**
+  String get faqPhotosStep4;
+
+  /// No description provided for @faqLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost item on a trip'**
+  String get faqLostTitle;
+
+  /// No description provided for @faqLostIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the Ride ID so support can reach the customer for you.'**
+  String get faqLostIntro;
+
+  /// No description provided for @faqLostStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'If a customer left something in your vehicle, keep it safe and do not hand it to anyone else.'**
+  String get faqLostStep1;
+
+  /// No description provided for @faqLostStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Call or WhatsApp support from the buttons below. The Ride ID is attached for you.'**
+  String get faqLostStep2;
+
+  /// No description provided for @faqLostStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Support will connect you with the customer to return the item.'**
+  String get faqLostStep3;
+
+  /// No description provided for @activeHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip help'**
+  String get activeHelpTitle;
+
+  /// No description provided for @activeHelpCustomerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer unreachable'**
+  String get activeHelpCustomerUnreachable;
+
+  /// No description provided for @activeHelpCustomerUnreachableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the customer at pickup. Choose a cancel reason.'**
+  String get activeHelpCustomerUnreachableBody;
+
+  /// No description provided for @callHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Helpline'**
+  String get callHelpline;
+
+  /// No description provided for @activeHelpHelplineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to Prila support about this trip.'**
+  String get activeHelpHelplineBody;
+
+  /// No description provided for @emergency112.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency 112'**
+  String get emergency112;
+
+  /// No description provided for @emergency112Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Police, ambulance or fire.'**
+  String get emergency112Body;
 }
 
 class _AppLocalizationsDelegate

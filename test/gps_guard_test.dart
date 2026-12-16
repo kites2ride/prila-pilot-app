@@ -143,15 +143,21 @@ void main() {
     late DateTime clock;
     late List<String> events;
     late LocationUpdateStrategy strategy;
+    // Own counter: mocktail's verify() only counts calls it has not already verified, so calling a
+    // verify-based helper twice in one test returns the *new* calls, not the running total.
+    var sendCount = 0;
 
     setUp(() {
+      sendCount = 0;
       repo = _Repo();
       when(() => repo.updateLocation(
             lat: any(named: 'lat'),
             lng: any(named: 'lng'),
             headingDeg: any(named: 'headingDeg'),
             speedMps: any(named: 'speedMps'),
-          )).thenAnswer((_) async {});
+          )).thenAnswer((_) async {
+        sendCount++;
+      });
       gw = _Gateway();
       clock = DateTime(2026, 1, 1, 12);
       events = [];
@@ -167,40 +173,45 @@ void main() {
 
     tearDown(() => strategy.stop());
 
-    int sends() => verify(() => repo.updateLocation(
-          lat: any(named: 'lat'),
-          lng: any(named: 'lng'),
-          headingDeg: any(named: 'headingDeg'),
-          speedMps: any(named: 'speedMps'),
-        )).callCount;
+    int sends() => sendCount;
+
+    // The strategy's heartbeat is a periodic timer: stop it inside the test, or the test binding keeps
+    // ticking it at the end of the test and never finishes.
+    Future<void> settle(WidgetTester t) async {
+      // GPS callbacks fire after the position stream is cancelled; that completes on the real event loop,
+      // which pump() alone never gives, so let a little real time pass.
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pump();
+    }
 
     testWidgets('GPS off pauses _beat: no fix request, no re-send, settings never opened', (t) async {
-      await strategy.start();
+      await t.runAsync(strategy.start);
       gw.positions.add(_pos());
       await t.pump();
       expect(sends(), 1);
 
       gw.gps = false;
       gw.status.add(false);
-      await t.pump();
+      await settle(t);
       expect(events, ['off']);
       expect(strategy.paused, isTrue);
 
       clock = clock.add(const Duration(seconds: 10));
-      await strategy.beat();
+      await t.runAsync(strategy.beat);
       expect(gw.currentCalls, 0);
       expect(sends(), 1);
       expect(gw.settingsOpened, 0);
 
       gw.gps = true;
       gw.status.add(true);
-      await t.pump();
+      await settle(t);
       expect(events, ['off', 'on']);
       expect(strategy.paused, isFalse);
+      await t.runAsync(strategy.stop);
     });
 
     testWidgets('a cached fix older than the freshness cap is not re-sent', (t) async {
-      await strategy.start();
+      await t.runAsync(strategy.start);
       gw.positions.add(_pos());
       await t.pump();
       expect(sends(), 1);
@@ -208,24 +219,26 @@ void main() {
       // OS gives no fresh fix any more (refresh fails). Within the cap the cached fix is re-sent...
       gw.failFix = true;
       clock = clock.add(const Duration(seconds: 30));
-      await strategy.beat();
+      await t.runAsync(strategy.beat);
       expect(sends(), 2);
 
       // ...past the cap it is not, so the server never sees a frozen location as live.
       clock = clock.add(const Duration(seconds: 20));
-      await strategy.beat();
+      await t.runAsync(strategy.beat);
       expect(sends(), 2);
+      await t.runAsync(strategy.stop);
     });
 
     testWidgets('permission revoked is noticed by the heartbeat', (t) async {
-      await strategy.start();
+      await t.runAsync(strategy.start);
       gw.positions.add(_pos());
       await t.pump();
       gw.permission = false;
       clock = clock.add(const Duration(seconds: 5));
-      await strategy.beat();
+      await t.runAsync(strategy.beat);
       expect(events, ['perm']);
       expect(strategy.paused, isTrue);
+      await t.runAsync(strategy.stop);
     });
   });
 }

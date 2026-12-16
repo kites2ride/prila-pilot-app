@@ -3,13 +3,16 @@ import 'package:pilot/l10n/app_localizations.dart';
 
 /// One earnings-list row in the pilot's words (server ledger codes never reach the UI).
 class TxView {
-  const TxView({required this.title, required this.subtitle, required this.signedPaise});
+  const TxView({required this.title, required this.subtitle, required this.signedPaise, this.rideId});
 
   final String title;
   final String subtitle;
 
   /// Positive = money to the pilot, negative = money out / taken.
   final int signedPaise;
+
+  /// Set on trip rows (earning / cancellation fee): tapping opens Ride Details.
+  final String? rideId;
 
   bool get isCredit => signedPaise >= 0;
 }
@@ -39,13 +42,20 @@ TxView? txView(AppLocalizations l10n, Map<dynamic, dynamic> tx) {
 
   final parts = <String>[];
   final at = DateTime.tryParse(tx['at']?.toString() ?? '')?.toLocal();
-  if (at != null) parts.add(DateFormat('d MMM, h:mm a').format(at));
+  if (at != null) parts.add(DateFormat('d MMM, h:mm a', l10n.localeName).format(at));
   if (type == 'pilot_net' && meta['cash'] is bool) {
     parts.add(meta['cash'] == true ? l10n.txCashTrip : l10n.txOnlineTrip);
   }
   // Ledger amounts are stored positive; adjustments keep their own sign.
   final signed = type == 'adjustment' ? amount : sign * amount.abs();
-  return TxView(title: title, subtitle: parts.join('  •  '), signedPaise: signed);
+  final rideId = tx['rideId']?.toString();
+  final isTrip = type == 'pilot_net' || type == 'cancellation_fee';
+  return TxView(
+    title: title,
+    subtitle: parts.join('  •  '),
+    signedPaise: signed,
+    rideId: isTrip && rideId != null && rideId.isNotEmpty ? rideId : null,
+  );
 }
 
 String _humanize(String code) {

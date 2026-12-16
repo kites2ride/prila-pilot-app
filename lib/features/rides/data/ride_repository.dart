@@ -173,11 +173,11 @@ class PilotRideRepository {
   }
 
   /// Rate the rider. The server only accepts this after the ride is completed.
-  Future<void> rate(String id, int rating) async {
+  Future<void> rate(String id, int rating, {List<String> tags = const []}) async {
     try {
       await _dio.post<Map<String, dynamic>>(
         '/pilot/rides/$id/rate',
-        data: {'rating': rating, 'tags': <String>[]},
+        data: {'rating': rating, 'tags': tags},
       );
     } catch (e) {
       throw mapDioError(e);

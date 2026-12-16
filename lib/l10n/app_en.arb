@@ -7,16 +7,22 @@
   "phoneLoginSubtitle": "We'll send a verification code via SMS",
   "phoneHint": "Enter 10-digit mobile number",
   "sendOtp": "Send OTP",
-  "otpTitle": "Enter OTP",
-  "otpSubtitle": "Code sent to {phone}",
-  "@otpSubtitle": {
+  "otpTitle": "Enter the 4-digit code sent to",
+  "verifyOtp": "Verify",
+  "resendOtpInSeconds": "Resend code in {time}",
+  "@resendOtpInSeconds": {
     "placeholders": {
-      "phone": {
+      "time": {
         "type": "String"
       }
     }
   },
-  "verifyOtp": "Verify",
+  "resendOtp": "Resend code",
+  "changePhoneNumber": "Change",
+  "otpTooManyAttempts": "Too many attempts. Please wait before requesting another OTP.",
+  "otpResent": "New code sent",
+  "otpSendFailed": "Couldn't send the OTP. Please try again.",
+  "otpInvalid": "That OTP didn't work. Please check and try again.",
   "permissionsTitle": "Allow location & notifications",
   "permissionsBody": "Prila Pilot needs location while you are online to receive ride requests.",
   "allowPermissions": "Allow access",
@@ -26,6 +32,7 @@
   "updateOptionalTitle": "Update available",
   "updateNow": "Update now",
   "later": "Later",
+  "pressBackAgainToExit": "Press back again to exit",
   "requestTab": "Requests",
   "earningTab": "Earnings",
   "reviewTab": "Reviews",
@@ -44,12 +51,12 @@
   "obDob": "Date of birth",
   "obDobNote": "You must be 18 or older",
   "obGender": "Gender",
-  "obGenderNote": "Used for Prila Shakti matching. We confirm it from your ID.",
+  "obGenderNote": "Used for Prila Shakthi matching. We confirm it from your ID.",
   "obMale": "Male",
   "obFemale": "Female",
   "obOther": "Other",
   "obReferralLink": "Have a referral code?",
-  "obReferralHint": "Referral code (optional)",
+  "obReferralHint": "Enter referral code",
   "obHubTitle": "Your documents",
   "obHubSub": "Finish each item. Your progress is saved automatically.",
   "obPillPending": "Pending",
@@ -179,6 +186,10 @@
   "amountInr": "Amount (₹)",
   "upiId": "UPI ID",
   "payoutHistory": "Payout history",
+  "payoutStatusPaid": "Paid",
+  "payoutStatusProcessing": "Processing",
+  "payoutStatusPending": "Pending",
+  "payoutStatusFailed": "Failed",
   "payoutRequested": "Payout requested",
   "outsideServiceAreaTitle": "Outside service area",
   "@outsideServiceAreaTitle": {
@@ -308,6 +319,18 @@
   "riderFallback": "Prila Rider",
   "helpLabel": "Help",
   "helpMessage": "Trouble signing in? Contact Prila support.",
+  "loginHelpTitle": "Login help",
+  "helpNoOtpTitle": "Not receiving OTP?",
+  "helpNoOtpBody": "Check your signal, wait 30 seconds, and make sure SMS from unknown senders isn't blocked. Then tap Resend.",
+  "helpChangedNumberTitle": "Changed your mobile number?",
+  "helpChangedNumberBody": "Contact support so your existing KYC account can be updated to your new number.",
+  "helpNewPilotTitle": "New to Prila Pilot?",
+  "helpNewPilotBody": "After login, keep your Driving Licence, Vehicle RC and Aadhaar ready for KYC.",
+  "callSupport": "Call Support",
+  "whatsappSupport": "WhatsApp Support",
+  "whatsappSupportMessage": "Hi Prila Support, I need help logging into the Pilot app",
+  "supportCallUnavailable": "Couldn't open the dialer. Please call Prila support from your phone.",
+  "supportWhatsappUnavailable": "WhatsApp isn't available on this phone. Try calling support instead.",
   "consentPrefix": "By continuing, you confirm you are 18+ and agree to our ",
   "termsLink": "Terms & Conditions",
   "consentAnd": " and ",
@@ -396,6 +419,13 @@
   "kycApprovedBadge": "KYC Approved",
   "kycInReviewBadge": "KYC in review",
   "kycRejectedBadge": "KYC rejected",
+  "kycActionNeeded": "KYC action needed · Tap to re-upload rejected document",
+  "reuploadDocument": "Re-upload Document",
+  "rejectionReasonLabel": "Reason for rejection",
+  "defaultBlurryReason": "Photo was unclear or blurry. Please upload a sharp, well-lit photo.",
+  "docSentForReview": "Document uploaded · Sent for verification",
+  "docBadgeUnderReview": "Under Review",
+  "docBadgeRejected": "Rejected",
   "cashDuesAmount": "Cash dues {amount}",
   "@cashDuesAmount": {
     "placeholders": {
@@ -419,5 +449,372 @@
   "gpsBannerActiveRide": "GPS is off · riders cannot see your trip route",
   "turnOnGps": "Turn on GPS",
   "gpsNeededPromptTitle": "GPS is off",
-  "gpsNeededPromptBody": "Turn on GPS to go Online and receive rides."
+  "gpsNeededPromptBody": "Turn on GPS to go Online and receive rides.",
+  "rideAlertDndBanner": "Allow Do Not Disturb override",
+  "rideAlertDndBannerHint": "So ride requests can ring on Silent or Do Not Disturb",
+  "rideAlertDismiss": "Dismiss",
+  "rideAlertLowVolumeBanner": "Turn up the side volume button",
+  "rideAlertLowVolumeBannerHint": "So incoming ride alerts are audible",
+  "offerExpired": "Offer expired",
+  "rideTakenByOther": "Ride taken by another pilot",
+  "locationPermissionTitle": "Location permission needed",
+  "locationPermissionBody": "Prila Pilot needs your location to show ride requests near you. Allow it in Settings to go online.",
+  "openSettings": "Open Settings",
+  "errorOffline": "No internet. Check your connection and try again.",
+  "errorLoadFailed": "Couldn't load this right now. Please try again.",
+  "maintenanceFallback": "Please try again shortly.",
+  "earningsPill": "{amount} · {trips, plural, =1{1 trip} other{{trips} trips}}",
+  "@earningsPill": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      }
+    }
+  },
+  "cashDuesLimitReached": "Cash dues limit reached",
+  "recenterMap": "Recenter map",
+  "activeRideBanner": "ACTIVE RIDE · {status}",
+  "@activeRideBanner": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "dutyOn": "ON DUTY",
+  "dutyOff": "OFF DUTY",
+  "goButton": "GO",
+  "onlineFindingTrips": "You're online · Finding trips",
+  "headingToPickup": "Heading to pickup",
+  "headingToDrop": "Heading to drop",
+  "waitingForRider": "Waiting for rider",
+  "tagPolite": "Polite",
+  "tagOnTime": "On time",
+  "tagFriendly": "Friendly",
+  "fareBreakdown": "Fare breakdown",
+  "riderPays": "Rider pays",
+  "pickupLine": "Pickup · {distance} · {eta}",
+  "dropLine": "Drop · {distance} · {eta}",
+  "@pickupLine": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "@dropLine": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsPillToday": "Today · {amount} · {trips, plural, =1{1 trip} other{{trips} trips}}",
+  "@earningsPillToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      }
+    }
+  },
+  "shakthiBadge": "Prila Shakthi",
+  "promoLabel": "Promo",
+  "welcomeBackName": "Welcome back, {name}",
+  "@welcomeBackName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeBack": "Welcome back",
+  "reviewsRatedTrips": "Based on {count, plural, =1{1 rated trip} other{{count} rated trips}}",
+  "@reviewsRatedTrips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsRollingNote": "Rolling average of your last 500 trips",
+  "reviewsComplimentsTitle": "Rider compliments",
+  "reviewsComplimentsEmpty": "Compliments from riders will show up here",
+  "reviewsRecentTitle": "Recent feedback",
+  "reviewsRecentTrip": "Recent trip",
+  "rideDetailsTitle": "{vehicle} Ride Details",
+  "@rideDetailsTitle": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "rideIdLabel": "Ride ID",
+  "rideStatusCompleted": "Completed",
+  "rideStatusCancelled": "Cancelled",
+  "yourEarning": "Your Earning",
+  "rideDistanceTime": "{km} km · {min} min",
+  "@rideDistanceTime": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "earnFactNoCommission": "₹0 Commission",
+  "earnFactCommission": "{percent}% platform fee",
+  "@earnFactCommission": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "earnFactPerKm": "{amount} per km earned",
+  "@earnFactPerKm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earnFactSurge": "Surge received: {amount}",
+  "@earnFactSurge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earnFactBoost": "Rider boost received: {amount}",
+  "@earnFactBoost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earnFactCancelled": "Cancellation fee for this trip",
+  "viewRateCard": "View Rate Card",
+  "pickupDropInfo": "Pickup and Drop info",
+  "pickupPoint": "Pickup",
+  "dropPoint": "Drop",
+  "dropPointKm": "Drop {km} km",
+  "@dropPointKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentInfo": "Payment info",
+  "customerFare": "Customer Fare",
+  "platformFeeCommission": "Platform Fee / Commission",
+  "waitingCharge": "Waiting charge",
+  "surgeCharge": "Surge",
+  "riderBoost": "Rider boost",
+  "totalEarning": "Total Earning",
+  "rateCardTitle": "Rate Card",
+  "rateCardFor": "{vehicle} rates used for this trip",
+  "@rateCardFor": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "rateBaseFare": "Base fare",
+  "ratePerKm": "Per km",
+  "ratePerMin": "Per minute",
+  "rateMinimumFare": "Minimum fare",
+  "rateWaiting": "Waiting charge",
+  "rateWaitingOnTrip": "{amount} on this trip",
+  "@rateWaitingOnTrip": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rateWaitingNone": "Added when you wait at pickup",
+  "ratePlatformFee": "Platform fee",
+  "ratePlatformFeePercent": "{percent}% of the fare",
+  "@ratePlatformFeePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ratePlatformFeeNone": "No platform fee on this trip",
+  "rateCardFootnote": "Rates are the ones in force when this trip was booked. They can differ by city, vehicle and time.",
+  "rideNotFound": "We couldn't load this trip.",
+  "supportTitle": "Help & Support",
+  "supportChooseTopic": "Choose a topic",
+  "supportRideBannerBody": "Support will look at this trip when you contact them.",
+  "supportLiveHelp": "Need live help?",
+  "supportWhatsappRideMessage": "Hi Prila Support, I need help with Ride ID {id}",
+  "@supportWhatsappRideMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "supportWhatsappPilotMessage": "Hi Prila Support, I need help with the Pilot app",
+  "faqRegisterTitle": "How to register & complete KYC",
+  "faqRegisterIntro": "You can go online once Prila approves your documents.",
+  "faqRegisterStep1": "Sign in with your mobile number and enter the OTP.",
+  "faqRegisterStep2": "Add your name and choose your vehicle type.",
+  "faqRegisterStep3": "Upload each document on the KYC screen. Keep it flat, sharp and in good light.",
+  "faqRegisterStep4": "Add your payout details and submit for review. We will notify you when you are approved.",
+  "faqDocLicence": "Driving licence (both sides)",
+  "faqDocRc": "Vehicle RC",
+  "faqDocAadhaar": "Aadhaar card (front and back)",
+  "faqDocSelfie": "A clear selfie",
+  "faqDocVehicle": "Vehicle photo with number plate visible",
+  "faqEarningsTitle": "How earnings & cash dues work",
+  "faqEarningsIntro": "Your Earnings tab shows every trip and what you kept.",
+  "faqEarningsStep1": "Online trips: the fare minus Prila's platform fee is added to your wallet.",
+  "faqEarningsStep2": "Cash trips: you collect the fare from the customer. The platform fee is added to your dues.",
+  "faqEarningsStep3": "Settle dues from Wallet before they reach the limit. Above the limit you cannot go online.",
+  "faqEarningsStep4": "Tap any trip in Earnings to see its fare, fee and total.",
+  "faqOtpTitle": "Customer not reachable / OTP help",
+  "faqOtpIntro": "Wait at the pickup point before you cancel.",
+  "faqOtpStep1": "Call the customer from the trip screen and tell them where you are.",
+  "faqOtpStep2": "Ask for the start OTP shown in the customer's app. Never start a trip without it.",
+  "faqOtpStep3": "If the OTP does not work, ask the customer to check they are on the latest trip.",
+  "faqOtpStep4": "If nobody comes after waiting, cancel the trip and choose \"Rider not reachable\".",
+  "faqIssueTitle": "Report a fare or trip issue",
+  "faqIssueIntro": "Share the Ride ID so support can find the trip quickly.",
+  "faqIssueStep1": "Open Earnings, tap the trip, then tap Help. The Ride ID is attached for you.",
+  "faqIssueStep2": "Tell us what went wrong: fare, distance, payment or the customer's behaviour.",
+  "faqIssueStep3": "Call or WhatsApp support from the buttons below.",
+  "faqIssueStep4": "Never share your password or OTP with anyone, including support.",
+  "faqDocsNeeded": "Documents you need",
+  "faqSteps": "Steps",
+  "faqWasHelpful": "Was it helpful?",
+  "faqYes": "Yes",
+  "faqNo": "No",
+  "faqThanksYes": "Thanks for letting us know.",
+  "faqThanksNo": "Sorry about that. Call or message support and we will help.",
+  "moreHelpTopics": "More help topics",
+  "mapsConsentTitle": "Use Maps inside the Prila Pilot App",
+  "mapsConsentPoint1": "Directions open in your phone's maps app, with the route to your pickup or drop.",
+  "mapsConsentPoint2": "Your location is used only while you are online or on a trip.",
+  "mapsConsentPoint3": "You can stop this anytime from your phone's settings.",
+  "mapsConsentPrivacy": "Prila shares your live location only with the customer on your active trip.",
+  "mapsConsentAgree": "I Agree",
+  "notNow": "Not now",
+  "permAllow": "Allow",
+  "permCancel": "Cancel",
+  "permLocationSheetTitle": "Allow location access",
+  "permLocationSheetBody": "Prila needs your location to show you nearby trips and guide you to the customer. You can turn it on in Settings.",
+  "obReferralClear": "Clear referral code",
+  "obReferralApplied": "Referral code applied",
+  "obReferralInvalid": "This referral code isn't valid. Check it and try again.",
+  "obReferralSelf": "You can't use your own referral code.",
+  "obReferralAlreadyOnboarded": "Referral codes can only be added when you first sign up.",
+  "obReferralAlreadyReferred": "You already have a referral code on your account.",
+  "referReferredWith": "Referred with code {code}",
+  "@referReferredWith": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referAndEarn": "Refer & Earn",
+  "referIntro": "Invite fellow pilots & earn {amount} after they complete KYC and {rides, plural, =1{1 ride} other{{rides} rides}}",
+  "@referIntro": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rides": {
+        "type": "int"
+      }
+    }
+  },
+  "referYourCode": "Your referral code",
+  "referCopy": "Copy Code",
+  "referCopied": "Code copied",
+  "referShare": "Share via WhatsApp",
+  "referShareFallback": "Couldn't open WhatsApp. The message was copied, so you can paste it anywhere.",
+  "referStatInvited": "Invited",
+  "referStatQualified": "Qualified",
+  "referStatEarned": "Earned",
+  "referInvitedTitle": "Invited pilots",
+  "referEmptyTitle": "No invitations yet",
+  "referEmptyBody": "Share your code with fellow pilots to start earning.",
+  "referInvitedPilot": "Invited pilot",
+  "referProgress": "{done} / {total, plural, =1{1 ride} other{{total} rides}}",
+  "@referProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "referStatusPending": "In progress",
+  "referStatusQualified": "Qualified",
+  "referStatusCredited": "Reward paid",
+  "referStatusRejected": "Not eligible",
+  "supportHelpline": "Helpline",
+  "supportHoursLine": "Support hours: {hours}",
+  "@supportHoursLine": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "supportRideIdLabel": "Ride ID",
+  "supportWhatsappKycMessage": "Hi Prila Support, I need help with my KYC documents",
+  "faqRidesTitle": "Rides & dispatch",
+  "faqRidesIntro": "How trip requests reach you and what to do on a trip.",
+  "faqRidesStep1": "Go online to get requests from customers near you. Only one request is shown at a time.",
+  "faqRidesStep2": "Accept quickly. If another pilot accepts first, the request disappears from your screen.",
+  "faqRidesStep3": "Follow the trip steps: reach pickup, tap Arrived, enter the customer's OTP, then drop and collect.",
+  "faqSafetyTitle": "Safety",
+  "faqSafetyIntro": "Your safety comes first on every trip.",
+  "faqSafetyStep1": "In an emergency tap SOS on the trip screen, then Emergency 112.",
+  "faqSafetyStep2": "If you feel unsafe, stop the vehicle in a safe place and call the Prila helpline.",
+  "faqSafetyStep3": "Never share your OTP or password with anyone, including support.",
+  "faqPhotosTitle": "Document photo tips",
+  "faqPhotosIntro": "Blurry or dark photos are the most common reason a document is sent back.",
+  "faqPhotosStep1": "Place the document flat on a plain surface in daylight or bright light.",
+  "faqPhotosStep2": "Hold the phone steady and wait for the text to look sharp before you capture.",
+  "faqPhotosStep3": "Avoid glare, shadows and fingers covering the corners. All four edges must be visible.",
+  "faqPhotosStep4": "If a document is sent back, open KYC, tap it and upload a new photo.",
+  "faqLostTitle": "Lost item on a trip",
+  "faqLostIntro": "Share the Ride ID so support can reach the customer for you.",
+  "faqLostStep1": "If a customer left something in your vehicle, keep it safe and do not hand it to anyone else.",
+  "faqLostStep2": "Call or WhatsApp support from the buttons below. The Ride ID is attached for you.",
+  "faqLostStep3": "Support will connect you with the customer to return the item.",
+  "activeHelpTitle": "Trip help",
+  "activeHelpCustomerUnreachable": "Customer unreachable",
+  "activeHelpCustomerUnreachableBody": "Can't reach the customer at pickup. Choose a cancel reason.",
+  "callHelpline": "Call Helpline",
+  "activeHelpHelplineBody": "Talk to Prila support about this trip.",
+  "emergency112": "Emergency 112",
+  "emergency112Body": "Police, ambulance or fire."
 }

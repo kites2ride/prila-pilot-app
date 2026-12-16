@@ -71,12 +71,17 @@ class _RadarPainter extends CustomPainter {
         ..color = color.withValues(alpha: (1 - t) * 0.45);
       canvas.drawCircle(center, r, paint);
     }
+    // Flat rotating wedge (no gradient sweep).
     final sweep = Paint()
-      ..shader = SweepGradient(
-        colors: [color.withValues(alpha: 0), color.withValues(alpha: 0.25)],
-        transform: GradientRotation(progress * math.pi * 2),
-      ).createShader(Rect.fromCircle(center: center, radius: maxR));
-    canvas.drawCircle(center, maxR * 0.95, sweep);
+      ..style = PaintingStyle.fill
+      ..color = color.withValues(alpha: 0.12);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: maxR * 0.95),
+      progress * math.pi * 2,
+      math.pi / 3,
+      true,
+      sweep,
+    );
   }
 
   @override

@@ -6,13 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pilot/core/firebase/crashlytics_bootstrap.dart';
 import 'package:pilot/core/locale/locale_controller.dart';
 import 'package:pilot/core/router/app_router.dart';
+import 'package:pilot/core/support/support_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/theme/theme_mode_controller.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: PrilaPilotApp()));
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const PrilaPilotApp(),
+    ),
+  );
   // After the first frame: Firebase init is native work the UI does not need to wait for.
   unawaited(bootstrapCrashlytics());
 }

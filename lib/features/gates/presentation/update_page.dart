@@ -7,6 +7,7 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pilot/core/config/bootstrap_provider.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
+import 'package:pilot/features/gates/presentation/gate_icon.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 class UpdatePage extends ConsumerWidget {
@@ -41,9 +42,11 @@ class UpdatePage extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              const GateIcon(Icons.system_update_alt),
+              const SizedBox(height: 24),
               Text(
                 requiredUpdate ? l10n.updateRequiredTitle : l10n.updateOptionalTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),

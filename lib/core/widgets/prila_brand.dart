@@ -10,6 +10,9 @@ abstract final class PrilaBrandAssets {
 
   /// Brand name is never translated.
   static const semanticName = 'Prila';
+
+  /// Role tag next to the wordmark; a product label, never translated.
+  static const pilotTag = 'PILOT';
 }
 
 /// The "prila" wordmark (gradient p). Picks the ink colour for the current

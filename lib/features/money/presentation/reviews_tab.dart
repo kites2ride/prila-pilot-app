@@ -7,6 +7,7 @@ import 'package:pilot/core/widgets/prila_bottom_nav.dart' show kNavBottomSpace;
 import 'package:pilot/core/widgets/prila_card.dart';
 import 'package:pilot/features/money/data/money_repository.dart';
 import 'package:pilot/features/money/domain/review_view.dart';
+import 'package:pilot/core/errors/error_text.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 final reviewsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) {
@@ -30,13 +31,16 @@ class ReviewsTab extends ConsumerWidget {
       child: async.when(
         loading: () => const ListSkeleton(),
         error: (e, _) => ErrorState(
-          message: e.toString(),
+          message: loadErrorText(AppLocalizations.of(context), e),
           onRetry: () => ref.invalidate(reviewsProvider),
         ),
         data: (data) {
           final items = (data['items'] as List?) ?? [];
           final avg = (data['average'] as num?)?.toDouble();
           final count = (data['count'] as num?)?.toInt() ?? 0;
+          final breakdown = reviewBreakdown(data['breakdown'], items);
+          final breakdownTotal = breakdown.values.fold<int>(0, (a, b) => a + b);
+          final compliments = reviewCompliments(data['compliments'], items);
 
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(reviewsProvider),
@@ -55,53 +59,118 @@ class ReviewsTab extends ConsumerWidget {
                 const SizedBox(height: 14),
                 PrilaCard(
                   padding: const EdgeInsets.all(18),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: dark
-                              ? _starAmber.withValues(alpha: 0.18)
-                              : const Color(0xFFFEF3C7),
-                        ),
-                        child: const Icon(
-                          Icons.star_rounded,
-                          color: _starAmber,
-                          size: 26,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              avg != null ? avg.toStringAsFixed(1) : '—',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                color: colors.primary,
-                                fontFeatures: PrilaTheme.tabular,
-                              ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: dark
+                                  ? _starAmber.withValues(alpha: 0.18)
+                                  : const Color(0xFFFEF3C7),
                             ),
-                            if (count > 0)
-                              Text(
-                                l10n.reviewsBasedOn(count),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: colors.muted,
+                            child: const Icon(
+                              Icons.star_rounded,
+                              color: _starAmber,
+                              size: 26,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  avg != null ? '${avg.toStringAsFixed(1)} ★' : '—',
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.primary,
+                                    fontFeatures: PrilaTheme.tabular,
+                                  ),
                                 ),
-                              ),
-                          ],
-                        ),
+                                if (count > 0)
+                                  Text(
+                                    l10n.reviewsRatedTrips(count),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: colors.muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
+                      if (count > 0) ...[
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 62),
+                          child: Text(
+                            l10n.reviewsRollingNote,
+                            style: TextStyle(fontSize: 12, color: colors.muted),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        for (final e in breakdown.entries)
+                          _StarBar(
+                            star: e.key,
+                            count: e.value,
+                            total: breakdownTotal,
+                          ),
+                      ],
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                if (compliments.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  PrilaCard(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.reviewsComplimentsTitle,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: colors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final c in compliments)
+                              _ComplimentChip(
+                                label: reviewTagLabel(l10n, c.key),
+                                count: c.value,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (items.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    l10n.reviewsRecentTitle,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (items.isEmpty) const SizedBox(height: 16),
                 if (items.isEmpty) EmptyState(message: l10n.noReviewsYet),
                 for (final raw in items)
                   if (raw is Map)
@@ -131,11 +200,6 @@ class _ReviewCard extends StatelessWidget {
         .map((e) => e.toString())
         .where((e) => e.trim().isNotEmpty);
     final service = reviewServiceLabel(l10n, review['serviceType']);
-    final when = reviewWhen(
-      review['at'],
-      locale: Localizations.localeOf(context).toString(),
-    );
-    final route = reviewRoute(review['pickup'], review['drop']);
     return PrilaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,28 +244,11 @@ class _ReviewCard extends StatelessWidget {
               ],
             ),
           ],
-          if (route.isNotEmpty) ...[
-            const SizedBox(height: 10),
+          if (tags.isEmpty) ...[
+            const SizedBox(height: 8),
             Text(
-              route,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: colors.muted,
-              ),
-            ),
-          ],
-          if (when != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              when,
-              style: TextStyle(
-                fontSize: 12,
-                color: colors.muted,
-                fontFeatures: PrilaTheme.tabular,
-              ),
+              l10n.reviewsRecentTrip,
+              style: TextStyle(fontSize: 12.5, color: colors.muted),
             ),
           ],
         ],
@@ -227,6 +274,109 @@ class _Pill extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+      ),
+    );
+  }
+}
+
+/// One row of the 5★–1★ distribution: label, flat track with a solid amber fill, tabular count.
+class _StarBar extends StatelessWidget {
+  const _StarBar({required this.star, required this.count, required this.total});
+  final int star;
+  final int count;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.prilaColors;
+    final frac = total == 0 ? 0.0 : count / total;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 28,
+            child: Text(
+              '$star★',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.secondary,
+                fontFeatures: PrilaTheme.tabular,
+              ),
+            ),
+          ),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Stack(
+                children: [
+                  Container(height: 8, color: colors.subtle),
+                  FractionallySizedBox(
+                    widthFactor: frac,
+                    child: Container(height: 8, color: _starAmber),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 40,
+            child: Text(
+              '$count',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.muted,
+                fontFeatures: PrilaTheme.tabular,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ComplimentChip extends StatelessWidget {
+  const _ComplimentChip({required this.label, required this.count});
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.prilaColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.pickup.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.pickup,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$count',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: colors.pickup,
+              fontFeatures: PrilaTheme.tabular,
+            ),
+          ),
+        ],
       ),
     );
   }

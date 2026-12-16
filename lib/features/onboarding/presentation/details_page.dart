@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pilot/core/errors/app_failure.dart';
+import 'package:pilot/core/errors/error_text.dart';
 import 'package:pilot/core/locale/locale_controller.dart';
+import 'package:pilot/core/theme/prila_colors.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
+import 'package:pilot/features/support/domain/help_context.dart';
+import 'package:pilot/features/support/presentation/help_button.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
+import 'package:pilot/features/referrals/domain/referral_view.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 /// Short personal-details screen: city, vehicle, name, DOB (18+), gender, optional referral.
@@ -25,6 +31,11 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
   String? _gender;
   DateTime? _dob;
   var _showReferral = false;
+
+  /// False once the server says a code is already set or documents were submitted, or after a code was
+  /// just applied: the "Have a referral code?" entry is then gone completely (no link, no field).
+  var _canApply = true;
+  String? _referralError;
   var _busy = false;
   String? _error;
 
@@ -36,7 +47,8 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
 
   Future<void> _prefill() async {
     try {
-      final p = (await ref.read(kycRepositoryProvider).fetchStatus()).profile;
+      final s = await ref.read(kycRepositoryProvider).fetchStatus();
+      final p = s.profile;
       if (!mounted) return;
       setState(() {
         _name.text = p.name ?? '';
@@ -44,8 +56,11 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
         _vehicle = p.vehicleType;
         _gender = p.gender;
         _dob = p.dob == null ? null : DateTime.tryParse(p.dob!);
-        _referral.text = p.referralCode ?? '';
-        _showReferral = _referral.text.isNotEmpty;
+        _canApply = p.referralOpen && !s.isPending && !s.isApproved;
+        if (!_canApply) {
+          _referral.clear();
+          _showReferral = false;
+        }
       });
     } catch (_) {
       // Offline or first run: start empty.
@@ -75,10 +90,19 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
     if (d != null) setState(() => _dob = d);
   }
 
+  void _clearReferral() => setState(() {
+    _referral.clear();
+    _referralError = null;
+    _showReferral = false;
+  });
+
   Future<void> _save() async {
+    // Only a pilot who may still apply a code can send one.
+    final code = _canApply ? normalizeReferralCode(_referral.text) : '';
     setState(() {
       _busy = true;
       _error = null;
+      _referralError = null;
     });
     try {
       await ref.read(kycRepositoryProvider).saveProfile(
@@ -88,14 +112,73 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
             name: _name.text.trim(),
             dob: _ymd(_dob!),
             gender: _gender!,
-            referralCode: _referral.text.trim(),
+            referralCode: code.isEmpty ? null : code,
           );
-      if (mounted) context.go('/kyc');
+      if (!mounted) return;
+      // Saved: the entry disappears immediately, without waiting for a refetch.
+      if (code.isNotEmpty) setState(() => _canApply = false);
+      context.go('/kyc');
     } catch (e) {
-      if (mounted) setState(() => _error = e is AppFailure ? e.message : AppLocalizations.of(context).errorGeneric);
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final referral = code.isEmpty ? null : referralErrorText(l10n, e);
+      final locked = e is AppFailure && (e.code == 'ALREADY_REFERRED' || e.code == 'ALREADY_ONBOARDED');
+      setState(() {
+        if (locked) {
+          // The server will never accept a code now: drop the entry and show why.
+          _canApply = false;
+          _error = referral;
+        } else if (referral != null) {
+          _referralError = referral;
+        } else {
+          _error = actionErrorText(l10n, e);
+        }
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// First-time onboarding only: a quiet link that expands into one flat, bordered code field.
+  Widget _referralSection(AppLocalizations l10n, PrilaColors colors) {
+    if (!_canApply) return const SizedBox.shrink();
+    if (!_showReferral) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          key: const Key('referral-link'),
+          onPressed: () => setState(() => _showReferral = true),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48), foregroundColor: colors.secondary),
+          child: Text(l10n.obReferralLink),
+        ),
+      );
+    }
+    final errorBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: colors.danger));
+    return TextField(
+      key: const Key('referral-field'),
+      controller: _referral,
+      textCapitalization: TextCapitalization.characters,
+      autocorrect: false,
+      enableSuggestions: false,
+      inputFormatters: const [ReferralCodeFormatter()],
+      onChanged: (_) {
+        if (_referralError != null) setState(() => _referralError = null);
+      },
+      decoration: InputDecoration(
+        hintText: l10n.obReferralHint,
+        errorText: _referralError,
+        errorMaxLines: 3,
+        errorStyle: TextStyle(color: colors.danger),
+        errorBorder: errorBorder,
+        focusedErrorBorder: errorBorder.copyWith(borderSide: BorderSide(color: colors.danger, width: 1.6)),
+        suffixIcon: IconButton(
+          key: const Key('referral-clear'),
+          tooltip: l10n.obReferralClear,
+          icon: Icon(LucideIcons.x, size: 20, color: colors.muted),
+          onPressed: _clearReferral,
+        ),
+      ),
+    );
   }
 
   @override
@@ -114,7 +197,7 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
     final subtle = text.bodySmall?.copyWith(color: colors.muted);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.obDetailsTitle)),
+      appBar: AppBar(title: Text(l10n.obDetailsTitle), actions: const [HelpIconButton(help: HelpContext.kyc())]),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -165,18 +248,7 @@ class _DetailsPageState extends ConsumerState<DetailsPage> {
           const SizedBox(height: 4),
           Text(l10n.obGenderNote, style: subtle),
           const SizedBox(height: 16),
-          if (!_showReferral)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(onPressed: () => setState(() => _showReferral = true), child: Text(l10n.obReferralLink)),
-            )
-          else
-            TextField(
-              controller: _referral,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 12,
-              decoration: InputDecoration(labelText: l10n.obReferralHint),
-            ),
+          _referralSection(l10n, colors),
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!, style: TextStyle(color: colors.danger)),

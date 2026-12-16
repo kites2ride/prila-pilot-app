@@ -30,17 +30,31 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     ref.read(bootstrapProvider);
     ref.read(analyticsRepositoryProvider).track(name: 'app_open');
     final authed = await ref.read(authRepositoryProvider).hasSession();
+    var target = authed ? '/home' : '/permissions';
     if (authed) {
-      // KYC state lives on the server; refresh the cached word the router uses, but never
-      // keep the pilot staring at the splash: slow or offline -> last known status.
-      try {
-        await ref.read(kycRepositoryProvider).fetchStatus().timeout(const Duration(milliseconds: 1500));
-      } catch (_) {
-        // Offline / slow: the router falls back to the last known status.
+      final repo = ref.read(kycRepositoryProvider);
+      final tick = ref.read(kycSyncTickProvider.notifier);
+      final known = await repo.knownStatus();
+      if (known == 'approved') {
+        // Returning approved pilot: show Home now, confirm in the background. If approval was
+        // revoked, the router redirects away when the refresh lands.
+        repo.fetchStatus().then((_) => tick.state++, onError: (_) {});
+      } else {
+        // Not approved (or never confirmed): the server decides. Unknown status waits longer, on this
+        // splash, and is never guessed as "not started" (that flashed the KYC screen before Home).
+        final wait = known == null
+            ? const Duration(seconds: 10)
+            : const Duration(milliseconds: 1500);
+        try {
+          await repo.fetchStatus().timeout(wait);
+        } catch (_) {
+          // Offline / slow: fall back to the last known status.
+        }
+        if (known == null && await repo.knownStatus() == null) target = '/kyc';
       }
     }
     if (!mounted) return;
-    context.go(authed ? '/home' : '/permissions');
+    context.go(target);
   }
 
   @override

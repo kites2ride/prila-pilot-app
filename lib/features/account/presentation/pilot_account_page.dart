@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pilot/features/referrals/presentation/pilot_referral_page.dart';
+import 'package:pilot/features/support/application/help_router.dart';
+import 'package:pilot/features/support/domain/help_context.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:pilot/core/config/bootstrap_provider.dart';
+import 'package:pilot/core/support/support_config.dart';
 import 'package:pilot/core/locale/locale_controller.dart';
 import 'package:pilot/core/motion/prila_motion.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
@@ -13,7 +17,6 @@ import 'package:pilot/features/auth/data/auth_repository.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
 import 'package:pilot/features/rides/application/pilot_ride_session.dart';
 import 'package:pilot/l10n/app_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class PilotAccountPage extends ConsumerWidget {
   const PilotAccountPage({super.key});
@@ -26,7 +29,8 @@ class PilotAccountPage extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final kyc = ref.watch(kycStatusProvider).valueOrNull;
     final payout = ref.watch(payoutProvider).valueOrNull;
-    final supportPhone = ref.watch(bootstrapProvider).valueOrNull?.supportPhone;
+    final helpline = ref.watch(supportConfigProvider).phone;
+    final supportPhone = helpline.isEmpty ? '' : formatPilotPhone(helpline);
     final badge = KycBadge.of(kyc?.status);
     final kycRoute = badge.route;
 
@@ -64,14 +68,17 @@ class PilotAccountPage extends ConsumerWidget {
                     : (payout.set ? payout.label : l10n.payoutNotSet),
                 onTap: () => context.push('/payout'),
               ),
-              if (supportPhone != null)
-                _Row(
-                  icon: Icons.headset_mic_outlined,
-                  title: l10n.helpSupport,
-                  subtitle: supportPhone,
-                  onTap: () =>
-                      launchUrl(Uri(scheme: 'tel', path: supportPhone)),
-                ),
+              _Row(
+                icon: LucideIcons.gift,
+                title: l10n.referAndEarn,
+                onTap: () => PilotReferralPage.open(context),
+              ),
+              _Row(
+                icon: LucideIcons.headset,
+                title: l10n.helpSupport,
+                subtitle: supportPhone.isEmpty ? null : supportPhone,
+                onTap: () => HelpRouter.open(context, const HelpContext.general()),
+              ),
             ],
           ).prilaEnter(context, index: 1),
           const SizedBox(height: 12),
@@ -117,13 +124,13 @@ class PilotAccountPage extends ConsumerWidget {
             child: TextButton(
               onPressed: () {},
               style: TextButton.styleFrom(
-                foregroundColor: colors.danger.withValues(alpha: 0.75),
-                textStyle: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                ),
+                foregroundColor: colors.danger.withValues(alpha: 0.9),
               ),
-              child: Text(l10n.deleteAccount),
+              // Style on the label (inherits PlusJakartaSans); ButtonStyle.textStyle would replace the theme font.
+              child: Text(
+                l10n.deleteAccount,
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+              ),
             ),
           ),
           const SizedBox(height: 8),

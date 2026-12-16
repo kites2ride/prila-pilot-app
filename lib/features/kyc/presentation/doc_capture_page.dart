@@ -144,7 +144,7 @@ class _DocCapturePageState extends ConsumerState<DocCapturePage> {
         meta: {for (final f in doc.fields) f.key: _ctl(f.key).text.trim()},
       );
       ref.invalidate(kycStatusProvider);
-      if (mounted) context.pop();
+      if (mounted) context.pop(true);
     } catch (e) {
       if (mounted) setState(() => _error = e is AppFailure ? e.message : AppLocalizations.of(context).uploadFailed);
     } finally {

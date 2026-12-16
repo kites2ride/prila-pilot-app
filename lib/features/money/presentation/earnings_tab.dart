@@ -11,6 +11,9 @@ import 'package:pilot/features/money/data/money_repository.dart';
 import 'package:pilot/features/money/domain/earnings_series.dart';
 import 'package:pilot/features/money/domain/transaction_view.dart';
 import 'package:pilot/features/money/presentation/earnings_chart.dart';
+import 'package:pilot/features/rides/presentation/ride_details_page.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pilot/core/errors/error_text.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 final earningsRangeProvider = StateProvider<String>((ref) => 'today');
@@ -45,7 +48,7 @@ class EarningsTab extends ConsumerWidget {
         skipLoadingOnRefresh: true,
         loading: () => const ListSkeleton(),
         error: (e, _) => ErrorState(
-          message: e.toString(),
+          message: loadErrorText(l10n, e),
           onRetry: () => ref.invalidate(earningsProvider),
         ),
         data: (data) {
@@ -228,6 +231,9 @@ class EarningsTab extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: PrilaCard(
+                      onTap: row.rideId == null
+                          ? null
+                          : () => RideDetailsPage.open(context, row.rideId!),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 12,
@@ -294,6 +300,14 @@ class EarningsTab extends ConsumerWidget {
                               fontFeatures: PrilaTheme.tabular,
                             ),
                           ),
+                          if (row.rideId != null) ...[
+                            const SizedBox(width: 6),
+                            Icon(
+                              LucideIcons.chevronRight,
+                              size: 16,
+                              color: colors.muted,
+                            ),
+                          ],
                         ],
                       ),
                     ),

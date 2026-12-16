@@ -31,15 +31,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendOtp => 'Send OTP';
 
   @override
-  String get otpTitle => 'Enter OTP';
-
-  @override
-  String otpSubtitle(String phone) {
-    return 'Code sent to $phone';
-  }
+  String get otpTitle => 'Enter the 4-digit code sent to';
 
   @override
   String get verifyOtp => 'Verify';
+
+  @override
+  String resendOtpInSeconds(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get resendOtp => 'Resend code';
+
+  @override
+  String get changePhoneNumber => 'Change';
+
+  @override
+  String get otpTooManyAttempts =>
+      'Too many attempts. Please wait before requesting another OTP.';
+
+  @override
+  String get otpResent => 'New code sent';
+
+  @override
+  String get otpSendFailed => 'Couldn\'t send the OTP. Please try again.';
+
+  @override
+  String get otpInvalid => 'That OTP didn\'t work. Please check and try again.';
 
   @override
   String get permissionsTitle => 'Allow location & notifications';
@@ -68,6 +87,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get later => 'Later';
+
+  @override
+  String get pressBackAgainToExit => 'Press back again to exit';
 
   @override
   String get requestTab => 'Requests';
@@ -126,7 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obGenderNote =>
-      'Used for Prila Shakti matching. We confirm it from your ID.';
+      'Used for Prila Shakthi matching. We confirm it from your ID.';
 
   @override
   String get obMale => 'Male';
@@ -141,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obReferralLink => 'Have a referral code?';
 
   @override
-  String get obReferralHint => 'Referral code (optional)';
+  String get obReferralHint => 'Enter referral code';
 
   @override
   String get obHubTitle => 'Your documents';
@@ -441,6 +463,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutHistory => 'Payout history';
 
   @override
+  String get payoutStatusPaid => 'Paid';
+
+  @override
+  String get payoutStatusProcessing => 'Processing';
+
+  @override
+  String get payoutStatusPending => 'Pending';
+
+  @override
+  String get payoutStatusFailed => 'Failed';
+
+  @override
   String get payoutRequested => 'Payout requested';
 
   @override
@@ -675,6 +709,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpMessage => 'Trouble signing in? Contact Prila support.';
 
   @override
+  String get loginHelpTitle => 'Login help';
+
+  @override
+  String get helpNoOtpTitle => 'Not receiving OTP?';
+
+  @override
+  String get helpNoOtpBody =>
+      'Check your signal, wait 30 seconds, and make sure SMS from unknown senders isn\'t blocked. Then tap Resend.';
+
+  @override
+  String get helpChangedNumberTitle => 'Changed your mobile number?';
+
+  @override
+  String get helpChangedNumberBody =>
+      'Contact support so your existing KYC account can be updated to your new number.';
+
+  @override
+  String get helpNewPilotTitle => 'New to Prila Pilot?';
+
+  @override
+  String get helpNewPilotBody =>
+      'After login, keep your Driving Licence, Vehicle RC and Aadhaar ready for KYC.';
+
+  @override
+  String get callSupport => 'Call Support';
+
+  @override
+  String get whatsappSupport => 'WhatsApp Support';
+
+  @override
+  String get whatsappSupportMessage =>
+      'Hi Prila Support, I need help logging into the Pilot app';
+
+  @override
+  String get supportCallUnavailable =>
+      'Couldn\'t open the dialer. Please call Prila support from your phone.';
+
+  @override
+  String get supportWhatsappUnavailable =>
+      'WhatsApp isn\'t available on this phone. Try calling support instead.';
+
+  @override
   String get consentPrefix =>
       'By continuing, you confirm you are 18+ and agree to our ';
 
@@ -851,6 +927,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kycRejectedBadge => 'KYC rejected';
 
   @override
+  String get kycActionNeeded =>
+      'KYC action needed · Tap to re-upload rejected document';
+
+  @override
+  String get reuploadDocument => 'Re-upload Document';
+
+  @override
+  String get rejectionReasonLabel => 'Reason for rejection';
+
+  @override
+  String get defaultBlurryReason =>
+      'Photo was unclear or blurry. Please upload a sharp, well-lit photo.';
+
+  @override
+  String get docSentForReview => 'Document uploaded · Sent for verification';
+
+  @override
+  String get docBadgeUnderReview => 'Under Review';
+
+  @override
+  String get docBadgeRejected => 'Rejected';
+
+  @override
   String cashDuesAmount(String amount) {
     return 'Cash dues $amount';
   }
@@ -907,4 +1006,710 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gpsNeededPromptBody =>
       'Turn on GPS to go Online and receive rides.';
+
+  @override
+  String get rideAlertDndBanner => 'Allow Do Not Disturb override';
+
+  @override
+  String get rideAlertDndBannerHint =>
+      'So ride requests can ring on Silent or Do Not Disturb';
+
+  @override
+  String get rideAlertDismiss => 'Dismiss';
+
+  @override
+  String get rideAlertLowVolumeBanner => 'Turn up the side volume button';
+
+  @override
+  String get rideAlertLowVolumeBannerHint =>
+      'So incoming ride alerts are audible';
+
+  @override
+  String get offerExpired => 'Offer expired';
+
+  @override
+  String get rideTakenByOther => 'Ride taken by another pilot';
+
+  @override
+  String get locationPermissionTitle => 'Location permission needed';
+
+  @override
+  String get locationPermissionBody =>
+      'Prila Pilot needs your location to show ride requests near you. Allow it in Settings to go online.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get errorOffline =>
+      'No internet. Check your connection and try again.';
+
+  @override
+  String get errorLoadFailed =>
+      'Couldn\'t load this right now. Please try again.';
+
+  @override
+  String get maintenanceFallback => 'Please try again shortly.';
+
+  @override
+  String earningsPill(String amount, int trips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trips,
+      locale: localeName,
+      other: '$trips trips',
+      one: '1 trip',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String get cashDuesLimitReached => 'Cash dues limit reached';
+
+  @override
+  String get recenterMap => 'Recenter map';
+
+  @override
+  String activeRideBanner(String status) {
+    return 'ACTIVE RIDE · $status';
+  }
+
+  @override
+  String get dutyOn => 'ON DUTY';
+
+  @override
+  String get dutyOff => 'OFF DUTY';
+
+  @override
+  String get goButton => 'GO';
+
+  @override
+  String get onlineFindingTrips => 'You\'re online · Finding trips';
+
+  @override
+  String get headingToPickup => 'Heading to pickup';
+
+  @override
+  String get headingToDrop => 'Heading to drop';
+
+  @override
+  String get waitingForRider => 'Waiting for rider';
+
+  @override
+  String get tagPolite => 'Polite';
+
+  @override
+  String get tagOnTime => 'On time';
+
+  @override
+  String get tagFriendly => 'Friendly';
+
+  @override
+  String get fareBreakdown => 'Fare breakdown';
+
+  @override
+  String get riderPays => 'Rider pays';
+
+  @override
+  String pickupLine(String distance, String eta) {
+    return 'Pickup · $distance · $eta';
+  }
+
+  @override
+  String dropLine(String distance, String eta) {
+    return 'Drop · $distance · $eta';
+  }
+
+  @override
+  String earningsPillToday(String amount, int trips) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trips,
+      locale: localeName,
+      other: '$trips trips',
+      one: '1 trip',
+    );
+    return 'Today · $amount · $_temp0';
+  }
+
+  @override
+  String get shakthiBadge => 'Prila Shakthi';
+
+  @override
+  String get promoLabel => 'Promo';
+
+  @override
+  String welcomeBackName(String name) {
+    return 'Welcome back, $name';
+  }
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String reviewsRatedTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rated trips',
+      one: '1 rated trip',
+    );
+    return 'Based on $_temp0';
+  }
+
+  @override
+  String get reviewsRollingNote => 'Rolling average of your last 500 trips';
+
+  @override
+  String get reviewsComplimentsTitle => 'Rider compliments';
+
+  @override
+  String get reviewsComplimentsEmpty =>
+      'Compliments from riders will show up here';
+
+  @override
+  String get reviewsRecentTitle => 'Recent feedback';
+
+  @override
+  String get reviewsRecentTrip => 'Recent trip';
+
+  @override
+  String rideDetailsTitle(String vehicle) {
+    return '$vehicle Ride Details';
+  }
+
+  @override
+  String get rideIdLabel => 'Ride ID';
+
+  @override
+  String get rideStatusCompleted => 'Completed';
+
+  @override
+  String get rideStatusCancelled => 'Cancelled';
+
+  @override
+  String get yourEarning => 'Your Earning';
+
+  @override
+  String rideDistanceTime(String km, String min) {
+    return '$km km · $min min';
+  }
+
+  @override
+  String get earnFactNoCommission => '₹0 Commission';
+
+  @override
+  String earnFactCommission(String percent) {
+    return '$percent% platform fee';
+  }
+
+  @override
+  String earnFactPerKm(String amount) {
+    return '$amount per km earned';
+  }
+
+  @override
+  String earnFactSurge(String amount) {
+    return 'Surge received: $amount';
+  }
+
+  @override
+  String earnFactBoost(String amount) {
+    return 'Rider boost received: $amount';
+  }
+
+  @override
+  String get earnFactCancelled => 'Cancellation fee for this trip';
+
+  @override
+  String get viewRateCard => 'View Rate Card';
+
+  @override
+  String get pickupDropInfo => 'Pickup and Drop info';
+
+  @override
+  String get pickupPoint => 'Pickup';
+
+  @override
+  String get dropPoint => 'Drop';
+
+  @override
+  String dropPointKm(String km) {
+    return 'Drop $km km';
+  }
+
+  @override
+  String get paymentInfo => 'Payment info';
+
+  @override
+  String get customerFare => 'Customer Fare';
+
+  @override
+  String get platformFeeCommission => 'Platform Fee / Commission';
+
+  @override
+  String get waitingCharge => 'Waiting charge';
+
+  @override
+  String get surgeCharge => 'Surge';
+
+  @override
+  String get riderBoost => 'Rider boost';
+
+  @override
+  String get totalEarning => 'Total Earning';
+
+  @override
+  String get rateCardTitle => 'Rate Card';
+
+  @override
+  String rateCardFor(String vehicle) {
+    return '$vehicle rates used for this trip';
+  }
+
+  @override
+  String get rateBaseFare => 'Base fare';
+
+  @override
+  String get ratePerKm => 'Per km';
+
+  @override
+  String get ratePerMin => 'Per minute';
+
+  @override
+  String get rateMinimumFare => 'Minimum fare';
+
+  @override
+  String get rateWaiting => 'Waiting charge';
+
+  @override
+  String rateWaitingOnTrip(String amount) {
+    return '$amount on this trip';
+  }
+
+  @override
+  String get rateWaitingNone => 'Added when you wait at pickup';
+
+  @override
+  String get ratePlatformFee => 'Platform fee';
+
+  @override
+  String ratePlatformFeePercent(String percent) {
+    return '$percent% of the fare';
+  }
+
+  @override
+  String get ratePlatformFeeNone => 'No platform fee on this trip';
+
+  @override
+  String get rateCardFootnote =>
+      'Rates are the ones in force when this trip was booked. They can differ by city, vehicle and time.';
+
+  @override
+  String get rideNotFound => 'We couldn\'t load this trip.';
+
+  @override
+  String get supportTitle => 'Help & Support';
+
+  @override
+  String get supportChooseTopic => 'Choose a topic';
+
+  @override
+  String get supportRideBannerBody =>
+      'Support will look at this trip when you contact them.';
+
+  @override
+  String get supportLiveHelp => 'Need live help?';
+
+  @override
+  String supportWhatsappRideMessage(String id) {
+    return 'Hi Prila Support, I need help with Ride ID $id';
+  }
+
+  @override
+  String get supportWhatsappPilotMessage =>
+      'Hi Prila Support, I need help with the Pilot app';
+
+  @override
+  String get faqRegisterTitle => 'How to register & complete KYC';
+
+  @override
+  String get faqRegisterIntro =>
+      'You can go online once Prila approves your documents.';
+
+  @override
+  String get faqRegisterStep1 =>
+      'Sign in with your mobile number and enter the OTP.';
+
+  @override
+  String get faqRegisterStep2 => 'Add your name and choose your vehicle type.';
+
+  @override
+  String get faqRegisterStep3 =>
+      'Upload each document on the KYC screen. Keep it flat, sharp and in good light.';
+
+  @override
+  String get faqRegisterStep4 =>
+      'Add your payout details and submit for review. We will notify you when you are approved.';
+
+  @override
+  String get faqDocLicence => 'Driving licence (both sides)';
+
+  @override
+  String get faqDocRc => 'Vehicle RC';
+
+  @override
+  String get faqDocAadhaar => 'Aadhaar card (front and back)';
+
+  @override
+  String get faqDocSelfie => 'A clear selfie';
+
+  @override
+  String get faqDocVehicle => 'Vehicle photo with number plate visible';
+
+  @override
+  String get faqEarningsTitle => 'How earnings & cash dues work';
+
+  @override
+  String get faqEarningsIntro =>
+      'Your Earnings tab shows every trip and what you kept.';
+
+  @override
+  String get faqEarningsStep1 =>
+      'Online trips: the fare minus Prila\'s platform fee is added to your wallet.';
+
+  @override
+  String get faqEarningsStep2 =>
+      'Cash trips: you collect the fare from the customer. The platform fee is added to your dues.';
+
+  @override
+  String get faqEarningsStep3 =>
+      'Settle dues from Wallet before they reach the limit. Above the limit you cannot go online.';
+
+  @override
+  String get faqEarningsStep4 =>
+      'Tap any trip in Earnings to see its fare, fee and total.';
+
+  @override
+  String get faqOtpTitle => 'Customer not reachable / OTP help';
+
+  @override
+  String get faqOtpIntro => 'Wait at the pickup point before you cancel.';
+
+  @override
+  String get faqOtpStep1 =>
+      'Call the customer from the trip screen and tell them where you are.';
+
+  @override
+  String get faqOtpStep2 =>
+      'Ask for the start OTP shown in the customer\'s app. Never start a trip without it.';
+
+  @override
+  String get faqOtpStep3 =>
+      'If the OTP does not work, ask the customer to check they are on the latest trip.';
+
+  @override
+  String get faqOtpStep4 =>
+      'If nobody comes after waiting, cancel the trip and choose \"Rider not reachable\".';
+
+  @override
+  String get faqIssueTitle => 'Report a fare or trip issue';
+
+  @override
+  String get faqIssueIntro =>
+      'Share the Ride ID so support can find the trip quickly.';
+
+  @override
+  String get faqIssueStep1 =>
+      'Open Earnings, tap the trip, then tap Help. The Ride ID is attached for you.';
+
+  @override
+  String get faqIssueStep2 =>
+      'Tell us what went wrong: fare, distance, payment or the customer\'s behaviour.';
+
+  @override
+  String get faqIssueStep3 =>
+      'Call or WhatsApp support from the buttons below.';
+
+  @override
+  String get faqIssueStep4 =>
+      'Never share your password or OTP with anyone, including support.';
+
+  @override
+  String get faqDocsNeeded => 'Documents you need';
+
+  @override
+  String get faqSteps => 'Steps';
+
+  @override
+  String get faqWasHelpful => 'Was it helpful?';
+
+  @override
+  String get faqYes => 'Yes';
+
+  @override
+  String get faqNo => 'No';
+
+  @override
+  String get faqThanksYes => 'Thanks for letting us know.';
+
+  @override
+  String get faqThanksNo =>
+      'Sorry about that. Call or message support and we will help.';
+
+  @override
+  String get moreHelpTopics => 'More help topics';
+
+  @override
+  String get mapsConsentTitle => 'Use Maps inside the Prila Pilot App';
+
+  @override
+  String get mapsConsentPoint1 =>
+      'Directions open in your phone\'s maps app, with the route to your pickup or drop.';
+
+  @override
+  String get mapsConsentPoint2 =>
+      'Your location is used only while you are online or on a trip.';
+
+  @override
+  String get mapsConsentPoint3 =>
+      'You can stop this anytime from your phone\'s settings.';
+
+  @override
+  String get mapsConsentPrivacy =>
+      'Prila shares your live location only with the customer on your active trip.';
+
+  @override
+  String get mapsConsentAgree => 'I Agree';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get permAllow => 'Allow';
+
+  @override
+  String get permCancel => 'Cancel';
+
+  @override
+  String get permLocationSheetTitle => 'Allow location access';
+
+  @override
+  String get permLocationSheetBody =>
+      'Prila needs your location to show you nearby trips and guide you to the customer. You can turn it on in Settings.';
+
+  @override
+  String get obReferralClear => 'Clear referral code';
+
+  @override
+  String get obReferralApplied => 'Referral code applied';
+
+  @override
+  String get obReferralInvalid =>
+      'This referral code isn\'t valid. Check it and try again.';
+
+  @override
+  String get obReferralSelf => 'You can\'t use your own referral code.';
+
+  @override
+  String get obReferralAlreadyOnboarded =>
+      'Referral codes can only be added when you first sign up.';
+
+  @override
+  String get obReferralAlreadyReferred =>
+      'You already have a referral code on your account.';
+
+  @override
+  String referReferredWith(String code) {
+    return 'Referred with code $code';
+  }
+
+  @override
+  String get referAndEarn => 'Refer & Earn';
+
+  @override
+  String referIntro(String amount, int rides) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rides,
+      locale: localeName,
+      other: '$rides rides',
+      one: '1 ride',
+    );
+    return 'Invite fellow pilots & earn $amount after they complete KYC and $_temp0';
+  }
+
+  @override
+  String get referYourCode => 'Your referral code';
+
+  @override
+  String get referCopy => 'Copy Code';
+
+  @override
+  String get referCopied => 'Code copied';
+
+  @override
+  String get referShare => 'Share via WhatsApp';
+
+  @override
+  String get referShareFallback =>
+      'Couldn\'t open WhatsApp. The message was copied, so you can paste it anywhere.';
+
+  @override
+  String get referStatInvited => 'Invited';
+
+  @override
+  String get referStatQualified => 'Qualified';
+
+  @override
+  String get referStatEarned => 'Earned';
+
+  @override
+  String get referInvitedTitle => 'Invited pilots';
+
+  @override
+  String get referEmptyTitle => 'No invitations yet';
+
+  @override
+  String get referEmptyBody =>
+      'Share your code with fellow pilots to start earning.';
+
+  @override
+  String get referInvitedPilot => 'Invited pilot';
+
+  @override
+  String referProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total rides',
+      one: '1 ride',
+    );
+    return '$done / $_temp0';
+  }
+
+  @override
+  String get referStatusPending => 'In progress';
+
+  @override
+  String get referStatusQualified => 'Qualified';
+
+  @override
+  String get referStatusCredited => 'Reward paid';
+
+  @override
+  String get referStatusRejected => 'Not eligible';
+
+  @override
+  String get supportHelpline => 'Helpline';
+
+  @override
+  String supportHoursLine(String hours) {
+    return 'Support hours: $hours';
+  }
+
+  @override
+  String get supportRideIdLabel => 'Ride ID';
+
+  @override
+  String get supportWhatsappKycMessage =>
+      'Hi Prila Support, I need help with my KYC documents';
+
+  @override
+  String get faqRidesTitle => 'Rides & dispatch';
+
+  @override
+  String get faqRidesIntro =>
+      'How trip requests reach you and what to do on a trip.';
+
+  @override
+  String get faqRidesStep1 =>
+      'Go online to get requests from customers near you. Only one request is shown at a time.';
+
+  @override
+  String get faqRidesStep2 =>
+      'Accept quickly. If another pilot accepts first, the request disappears from your screen.';
+
+  @override
+  String get faqRidesStep3 =>
+      'Follow the trip steps: reach pickup, tap Arrived, enter the customer\'s OTP, then drop and collect.';
+
+  @override
+  String get faqSafetyTitle => 'Safety';
+
+  @override
+  String get faqSafetyIntro => 'Your safety comes first on every trip.';
+
+  @override
+  String get faqSafetyStep1 =>
+      'In an emergency tap SOS on the trip screen, then Emergency 112.';
+
+  @override
+  String get faqSafetyStep2 =>
+      'If you feel unsafe, stop the vehicle in a safe place and call the Prila helpline.';
+
+  @override
+  String get faqSafetyStep3 =>
+      'Never share your OTP or password with anyone, including support.';
+
+  @override
+  String get faqPhotosTitle => 'Document photo tips';
+
+  @override
+  String get faqPhotosIntro =>
+      'Blurry or dark photos are the most common reason a document is sent back.';
+
+  @override
+  String get faqPhotosStep1 =>
+      'Place the document flat on a plain surface in daylight or bright light.';
+
+  @override
+  String get faqPhotosStep2 =>
+      'Hold the phone steady and wait for the text to look sharp before you capture.';
+
+  @override
+  String get faqPhotosStep3 =>
+      'Avoid glare, shadows and fingers covering the corners. All four edges must be visible.';
+
+  @override
+  String get faqPhotosStep4 =>
+      'If a document is sent back, open KYC, tap it and upload a new photo.';
+
+  @override
+  String get faqLostTitle => 'Lost item on a trip';
+
+  @override
+  String get faqLostIntro =>
+      'Share the Ride ID so support can reach the customer for you.';
+
+  @override
+  String get faqLostStep1 =>
+      'If a customer left something in your vehicle, keep it safe and do not hand it to anyone else.';
+
+  @override
+  String get faqLostStep2 =>
+      'Call or WhatsApp support from the buttons below. The Ride ID is attached for you.';
+
+  @override
+  String get faqLostStep3 =>
+      'Support will connect you with the customer to return the item.';
+
+  @override
+  String get activeHelpTitle => 'Trip help';
+
+  @override
+  String get activeHelpCustomerUnreachable => 'Customer unreachable';
+
+  @override
+  String get activeHelpCustomerUnreachableBody =>
+      'Can\'t reach the customer at pickup. Choose a cancel reason.';
+
+  @override
+  String get callHelpline => 'Call Helpline';
+
+  @override
+  String get activeHelpHelplineBody => 'Talk to Prila support about this trip.';
+
+  @override
+  String get emergency112 => 'Emergency 112';
+
+  @override
+  String get emergency112Body => 'Police, ambulance or fire.';
 }

@@ -1,4 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -24,34 +23,5 @@ Future<void> registerRideRequestChannel() async {
         );
   } catch (e) {
     if (kDebugMode) debugPrint('Ride channel skipped: $e');
-  }
-}
-
-/// Foreground ring while the app is open and a new offer arrives.
-class RideAlertSound {
-  RideAlertSound._();
-  static final instance = RideAlertSound._();
-
-  final AudioPlayer _player = AudioPlayer();
-  bool _ringing = false;
-
-  Future<void> start() async {
-    if (_ringing) return;
-    _ringing = true;
-    try {
-      await _player.setReleaseMode(ReleaseMode.loop);
-      await _player.play(AssetSource('sounds/ride_request.wav'));
-    } catch (e) {
-      _ringing = false;
-      if (kDebugMode) debugPrint('Ride alert sound failed: $e');
-    }
-  }
-
-  Future<void> stop() async {
-    if (!_ringing) return;
-    _ringing = false;
-    try {
-      await _player.stop();
-    } catch (_) {}
   }
 }

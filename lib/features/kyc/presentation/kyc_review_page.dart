@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:pilot/core/widgets/skeletons.dart';
-import 'package:pilot/core/config/bootstrap_provider.dart';
+import 'package:pilot/features/support/application/help_router.dart';
+import 'package:pilot/features/support/domain/help_context.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/empty_error_states.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
 import 'package:pilot/features/kyc/presentation/doc_pill.dart';
 import 'package:pilot/l10n/app_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// KYC state from the server: under review / rejected (reason + contact admin + re-upload) /
 /// approved → home. Pull to refresh; refreshes when the app comes back to the front.
@@ -99,7 +100,7 @@ class _Pending extends StatelessWidget {
         if (sent != null) ...[
           const SizedBox(height: 8),
           Text(
-            l10n.kycSentOn(DateFormat('d MMM, h:mm a').format(sent)),
+            l10n.kycSentOn(DateFormat('d MMM, h:mm a', l10n.localeName).format(sent)),
             style: text.bodyMedium?.copyWith(color: text.bodyMedium?.color?.withValues(alpha: .65)),
           ),
         ],
@@ -128,7 +129,6 @@ class _Rejected extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
     final text = Theme.of(context).textTheme;
-    final phone = ref.watch(bootstrapProvider).valueOrNull?.supportPhone;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -167,30 +167,33 @@ class _Rejected extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        if (phone != null) ...[
-          OutlinedButton.icon(
-            onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
-            icon: const Icon(Icons.call_outlined),
-            label: Text(l10n.contactAdmin),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          ),
-          const SizedBox(height: 12),
-        ],
+        OutlinedButton.icon(
+          key: const Key('kyc-contact-admin'),
+          onPressed: () => HelpRouter.open(context, const HelpContext.kyc()),
+          icon: const Icon(LucideIcons.headset),
+          label: Text(l10n.contactAdmin),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        ),
+        const SizedBox(height: 12),
         // Only the documents sent back get a red re-upload card; the rest stay green.
         for (final d in status.documents.where((d) => d.needsAction))
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            decoration: BoxDecoration(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            // Material (not a coloured DecoratedBox) so the tap ripple stays visible.
+            child: Material(
               color: colors.danger.withValues(alpha: .06),
-              border: Border.all(color: colors.danger.withValues(alpha: .6)),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: ListTile(
-              onTap: () => context.push('/kyc/doc/${d.id}'),
-              leading: Icon(Icons.error_outline, color: colors.danger),
-              title: Text(l10n.obReupload(d.label), style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: d.rejectReason == null ? null : Text(d.rejectReason!, style: TextStyle(color: colors.danger)),
-              trailing: const Icon(Icons.chevron_right),
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: colors.danger.withValues(alpha: .6)),
+              ),
+              child: ListTile(
+                onTap: () => context.push('/kyc/doc/${d.id}'),
+                leading: Icon(Icons.error_outline, color: colors.danger),
+                title: Text(l10n.obReupload(d.label), style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: d.rejectReason == null ? null : Text(d.rejectReason!, style: TextStyle(color: colors.danger)),
+                trailing: const Icon(Icons.chevron_right),
+              ),
             ),
           ),
         const SizedBox(height: 8),
@@ -217,7 +220,7 @@ class _Tracker extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(14)),
             child: ListTile(
-              leading: Icon(Icons.check_circle, color: colors.pickup),
+              leading: Icon(docStateIcon(context, d.state).$1, color: docStateIcon(context, d.state).$2),
               title: Text(d.label, style: const TextStyle(fontWeight: FontWeight.w600)),
               trailing: DocPill(state: d.state),
             ),

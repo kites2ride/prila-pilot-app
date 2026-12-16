@@ -29,6 +29,12 @@ class _RulesPageState extends ConsumerState<RulesPage> {
       await ref.read(kycRepositoryProvider).submit();
       if (mounted) context.go('/kyc-review');
     } catch (e) {
+      // KYC_PENDING: replacing the last rejected document already put the application back in review.
+      if (e is AppFailure && e.code == 'KYC_PENDING') {
+        ref.invalidate(kycStatusProvider);
+        if (mounted) context.go('/kyc-review');
+        return;
+      }
       if (mounted) setState(() => _error = e is AppFailure ? e.message : AppLocalizations.of(context).errorGeneric);
     } finally {
       if (mounted) setState(() => _busy = false);

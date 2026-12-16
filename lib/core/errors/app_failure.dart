@@ -16,7 +16,10 @@ class UnauthorizedFailure extends AppFailure {
 }
 
 class ServerFailure extends AppFailure {
-  const ServerFailure(super.message, {super.code, super.statusCode});
+  const ServerFailure(super.message, {super.code, super.statusCode, this.retryAfter});
+
+  /// The server's `Retry-After` (HTTP 429), when it sent a usable one.
+  final Duration? retryAfter;
 }
 
 class UnknownFailure extends AppFailure {

@@ -14,6 +14,7 @@ class SecureStore {
   static const bootstrapCacheKey = 'bootstrap_cache';
   static const permissionsDoneKey = 'permissions_done';
   static const profileDoneKey = 'profile_done';
+  static const mapsConsentKey = 'maps_consent';
   static const updatePromptedKey = 'update_prompted_build';
 
   /// Phone the pilot signed in with. Display only (account header); the server stays the source of truth.

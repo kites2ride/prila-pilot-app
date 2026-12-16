@@ -42,24 +42,48 @@ void main() {
     expect(en.reviewsBasedOn(12), 'Based on 12 reviews');
   });
 
-  group('route + date', () {
-    test('plus code, pincode and country are trimmed', () {
-      expect(
-        reviewPlace('693V+VRX Hanamkonda, Telangana 506001, India'),
-        'Hanamkonda, Telangana',
-      );
-      expect(
-        reviewRoute('Kazipet', '693V+VRX Hanamkonda 506001'),
-        'Kazipet → Hanamkonda',
-      );
-      expect(reviewRoute('Kazipet', null), 'Kazipet');
-      expect(reviewRoute(null, null), '');
+  group('breakdown + compliments', () {
+    test('server breakdown wins and always has five keys', () {
+      final b = reviewBreakdown({'5': 100, '4': 20, '1': 6}, const []);
+      expect(b.keys.toList(), [5, 4, 3, 2, 1]);
+      expect(b[5], 100);
+      expect(b[3], 0);
     });
 
-    test('date formats ISO, ignores junk', () {
-      expect(reviewWhen('2026-12-13T10:05:00'), isNotNull);
-      expect(reviewWhen(null), isNull);
-      expect(reviewWhen('nope'), isNull);
+    test('falls back to counting loaded items', () {
+      final b = reviewBreakdown(null, [
+        {'rating': 5},
+        {'rating': 5},
+        {'rating': 2},
+        'junk',
+      ]);
+      expect(b[5], 2);
+      expect(b[2], 1);
+    });
+
+    test('compliments: positive only, biggest first', () {
+      final c = reviewCompliments(
+        {'on_time': 40, 'polite': 55, 'rude': 9, 'safe': 0},
+        const [],
+      );
+      expect(c.map((e) => e.key), ['polite', 'on_time']);
+      expect(c.first.value, 55);
+    });
+
+    test('compliments fall back to item tags', () {
+      final c = reviewCompliments(null, [
+        {'tags': ['on_time', 'late']},
+        {'tags': ['on_time']},
+      ]);
+      expect(c.single.key, 'on_time');
+      expect(c.single.value, 2);
+    });
+
+    test('new copy exists in EN and TE', () {
+      expect(en.reviewsRatedTrips(126), 'Based on 126 rated trips');
+      expect(en.reviewsComplimentsTitle, 'Rider compliments');
+      expect(te.reviewsComplimentsTitle, isNotEmpty);
+      expect(te.reviewsRatedTrips(126), isNot(en.reviewsRatedTrips(126)));
     });
   });
 

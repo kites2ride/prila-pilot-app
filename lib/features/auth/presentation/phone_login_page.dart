@@ -2,15 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pilot/core/support/support_config.dart';
 import 'package:pilot/core/errors/app_failure.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/prila_brand.dart';
 import 'package:pilot/core/widgets/prila_primary_button.dart';
 import 'package:pilot/features/auth/data/auth_repository.dart';
+import 'package:pilot/features/support/application/help_router.dart';
+import 'package:pilot/features/support/domain/help_context.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
 class PhoneLoginPage extends ConsumerStatefulWidget {
-  const PhoneLoginPage({super.key});
+  const PhoneLoginPage({super.key, this.initialPhone});
+
+  /// Pre-fills the number (returning from the OTP screen's "Change number").
+  final String? initialPhone;
 
   @override
   ConsumerState<PhoneLoginPage> createState() => _PhoneLoginPageState();
@@ -25,8 +32,13 @@ class _PhoneLoginPageState extends ConsumerState<PhoneLoginPage> {
   @override
   void initState() {
     super.initState();
+    _controller.text = widget.initialPhone ?? '';
     _controller.addListener(() => setState(() {}));
     _focus.addListener(() => setState(() {}));
+    // Background refresh of the helpline so Help is current (cache/fallback keeps working offline).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(supportConfigProvider.notifier).refresh();
+    });
   }
 
   @override
@@ -53,8 +65,14 @@ class _PhoneLoginPageState extends ConsumerState<PhoneLoginPage> {
       if (!mounted) return;
       context.push('/otp', extra: {'phone': phone, 'debugCode': debug});
     } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       setState(
-        () => _error = e is AppFailure ? e.message : 'Failed to send OTP',
+        () => _error = e is ServerFailure && e.statusCode == 429
+            ? l10n.otpTooManyAttempts
+            : e is NetworkFailure
+            ? l10n.errorOffline
+            : l10n.otpSendFailed,
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -126,11 +144,7 @@ class _PhoneLoginPageState extends ConsumerState<PhoneLoginPage> {
                         shape: const StadiumBorder(),
                         child: InkWell(
                           customBorder: const StadiumBorder(),
-                          onTap: () => ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(content: Text(l10n.helpMessage)),
-                            ),
+                          onTap: () => HelpRouter.open(context, const HelpContext.preLogin()),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -140,7 +154,7 @@ class _PhoneLoginPageState extends ConsumerState<PhoneLoginPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.help_outline_rounded,
+                                  LucideIcons.circleHelp,
                                   size: 17,
                                   color: colors.primary,
                                 ),

@@ -90,15 +90,22 @@ AppFailure mapDioError(Object error) {
       return const NetworkFailure();
     }
     final data = error.response?.data;
+    final seconds = int.tryParse(error.response?.headers.value('retry-after') ?? '');
+    final retryAfter = seconds == null || seconds <= 0 ? null : Duration(seconds: seconds);
     if (data is Map && data['error'] is Map) {
       final err = data['error'] as Map;
       return ServerFailure(
         (err['message'] as String?) ?? 'Request failed',
         code: err['code'] as String?,
         statusCode: error.response?.statusCode,
+        retryAfter: retryAfter,
       );
     }
-    return ServerFailure(error.message ?? 'Request failed', statusCode: error.response?.statusCode);
+    return ServerFailure(
+      error.message ?? 'Request failed',
+      statusCode: error.response?.statusCode,
+      retryAfter: retryAfter,
+    );
   }
   return UnknownFailure(error.toString());
 }

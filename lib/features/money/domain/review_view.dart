@@ -1,6 +1,4 @@
-import 'package:intl/intl.dart';
 import 'package:pilot/features/account/domain/pilot_profile_view.dart';
-import 'package:pilot/features/rides/domain/trip_view.dart' show cleanAddress;
 import 'package:pilot/l10n/app_localizations.dart';
 
 /// Display helpers for rider reviews. The server stores stable English keys (`on_time`, `bike`…);
@@ -54,26 +52,47 @@ String reviewServiceLabel(AppLocalizations l10n, Object? service) {
   return s.isEmpty ? '' : vehicleTypeLabel(l10n, s.toLowerCase());
 }
 
-/// Trip time from the review's `at` field (ISO string), or null when missing / unparsable.
-String? reviewWhen(Object? at, {String? locale}) {
-  final d = DateTime.tryParse(at?.toString() ?? '')?.toLocal();
-  return d == null ? null : DateFormat('d MMM, h:mm a', locale).format(d);
+/// Star distribution `{5: n, 4: n, …, 1: n}` from the server's `breakdown`; falls back to counting
+/// the loaded `items` for older servers. Always has all five keys.
+Map<int, int> reviewBreakdown(Object? breakdown, List items) {
+  final out = {for (var i = 5; i >= 1; i--) i: 0};
+  if (breakdown is Map) {
+    for (final e in breakdown.entries) {
+      final star = int.tryParse(e.key.toString());
+      final n = (e.value as num?)?.toInt();
+      if (star != null && n != null && out.containsKey(star)) out[star] = n < 0 ? 0 : n;
+    }
+    return out;
+  }
+  for (final raw in items) {
+    if (raw is! Map) continue;
+    final star = (raw['rating'] as num?)?.toInt();
+    if (star != null && out.containsKey(star)) out[star] = out[star]! + 1;
+  }
+  return out;
 }
 
-final _pincode = RegExp(r'[,\s]*\b[1-9]\d{5}\b');
-final _country = RegExp(r',?\s*India\s*$', caseSensitive: false);
-
-/// Place text for reading: Plus Code prefix, trailing pincode and ", India" removed.
-String reviewPlace(Object? place) {
-  var s = cleanAddress(place?.toString());
-  s = s.replaceAll(_pincode, '').replaceFirst(_country, '').trim();
-  return s.replaceFirst(RegExp(r'[,\s]+$'), '');
-}
-
-/// `Pickup → Drop`, or just the half we have, or '' when neither is known.
-String reviewRoute(Object? pickup, Object? drop) {
-  final a = reviewPlace(pickup);
-  final b = reviewPlace(drop);
-  if (a.isNotEmpty && b.isNotEmpty) return '$a → $b';
-  return a.isNotEmpty ? a : b;
+/// Positive tag → count, biggest first (ties by key). Negative tags are never tallied as compliments.
+List<MapEntry<String, int>> reviewCompliments(Object? compliments, List items) {
+  final counts = <String, int>{};
+  if (compliments is Map) {
+    for (final e in compliments.entries) {
+      final k = e.key.toString().trim().toLowerCase();
+      final n = (e.value as num?)?.toInt() ?? 0;
+      if (n > 0 && reviewTagTone(k) == ReviewTagTone.positive) counts[k] = n;
+    }
+  } else {
+    for (final raw in items) {
+      if (raw is! Map) continue;
+      for (final t in (raw['tags'] as List?) ?? const []) {
+        final k = t.toString().trim().toLowerCase();
+        if (reviewTagTone(k) == ReviewTagTone.positive) counts[k] = (counts[k] ?? 0) + 1;
+      }
+    }
+  }
+  return counts.entries.toList()
+    ..sort((a, b) {
+      final c = b.value.compareTo(a.value);
+      return c != 0 ? c : a.key.compareTo(b.key);
+    });
 }

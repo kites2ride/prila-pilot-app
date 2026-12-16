@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,8 @@ import 'package:pilot/core/maps/map_markers.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/core/widgets/location_pair_tile.dart';
 import 'package:pilot/core/widgets/prila_map.dart';
-import 'package:pilot/core/widgets/prila_slide_button.dart';
+import 'package:pilot/core/widgets/prila_primary_button.dart';
+import 'package:pilot/features/push/ride_alarm_service.dart';
 import 'package:pilot/features/rides/data/navigation_launcher.dart';
 import 'package:pilot/features/rides/domain/trip_view.dart';
 import 'package:pilot/l10n/app_localizations.dart';
@@ -37,6 +39,7 @@ class IncomingRequestView extends ConsumerStatefulWidget {
 class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
   GoogleMapController? _map;
   var _skipping = false;
+  var _accepting = false;
 
   LatLng? get _pickup => placeLatLng(widget.ride['pickup']);
   LatLng? get _drop => placeLatLng(widget.ride['drop']);
@@ -61,6 +64,18 @@ class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
       await widget.onSkip();
     } finally {
       if (mounted) setState(() => _skipping = false);
+    }
+  }
+
+  Future<void> _accept() async {
+    if (_accepting) return;
+    setState(() => _accepting = true);
+    var ok = false;
+    try {
+      ok = await widget.onAccept();
+    } finally {
+      // true = accepted: stay locked while the trip screen opens. false = failed: allow a retry.
+      if (mounted && !ok) setState(() => _accepting = false);
     }
   }
 
@@ -94,18 +109,45 @@ class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
     final service = (ride['serviceType'] as String? ?? 'ride').toUpperCase();
     final method = (ride['paymentMethod'] as String? ?? 'cash').toLowerCase();
     final payLabel = method == 'cash' ? l10n.cash : (method == 'upi' ? l10n.upi : method.toUpperCase());
-    final payFill = dark ? colors.pickup.withValues(alpha: 0.18) : const Color(0xFFDCFCE7);
-    final payInk = dark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
+    final payFill = Color.alphaBlend(colors.pickup.withValues(alpha: 0.14), colors.surface);
     final fareText = '₹${(((ride['fareTotalPaise'] as num?) ?? 0) / 100).toStringAsFixed(0)}';
     // The pilot's own cut when the server sends it, otherwise the fare itself (labelled as such).
     final rawNet = ride['pilotNetPaise'];
     final netPaise = rawNet is num ? rawNet.toInt() : (int.tryParse('${rawNet ?? ''}') ?? 0); // push sends it as a string
     final hasNet = netPaise > 0;
     final heroText = hasNet ? '₹${(netPaise / 100).toStringAsFixed(0)}' : fareText;
-    final pickupKm = (me != null && pickup != null) ? formatDistance(Geo.distanceM(me, pickup)) : null;
-    final tripKm = ride['distanceM'] is num ? formatDistance((ride['distanceM'] as num).toDouble()) : null;
+    final shakthi = ride['shakthiRequested'] == true || ride['shakthi'] == true;
+
+    // Distance + rough ETA (city speed ~25 km/h) for the two route rows.
+    String pickupLabel = l10n.pickup;
+    String dropLabel = l10n.drop;
+    if (me != null && pickup != null) {
+      final m = Geo.distanceM(me, pickup);
+      pickupLabel = l10n.pickupLine(formatDistance(m), l10n.etaMinutes(math.max(1, (m / 417).ceil())));
+    }
+    final tripM = ride['distanceM'] is num ? (ride['distanceM'] as num).toDouble() : null;
+    if (tripM != null) {
+      final sec = ride['durationSec'];
+      final mins = sec is num ? math.max(1, (sec / 60).ceil()) : math.max(1, (tripM / 417).ceil());
+      dropLabel = l10n.dropLine(formatDistance(tripM), l10n.etaMinutes(mins));
+    }
 
     String? sub(Object? place) => place is Map ? cleanAddress(place['address']?.toString()) : null;
+
+    final poly = ride['routePolyline'] as String?;
+    final routePts = (poly == null || poly.isEmpty) ? const <LatLng>[] : Geo.decodePolyline(poly);
+    final polylines = <Polyline>{
+      if (routePts.length > 1)
+        Polyline(polylineId: const PolylineId('route'), points: routePts, color: colors.primary, width: 5)
+      else if (pickup != null && drop != null)
+        Polyline(
+          polylineId: const PolylineId('route'),
+          points: [pickup, drop],
+          color: colors.primary.withValues(alpha: .7),
+          width: 4,
+          patterns: [PatternItem.dash(18), PatternItem.gap(12)],
+        ),
+    };
 
     return Column(
       children: [
@@ -117,7 +159,8 @@ class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
                 child: PrilaMap(
                   initialTarget: pickup ?? kLaunchCityCenter,
                   markers: markers,
-                  padding: const EdgeInsets.only(bottom: 32),
+                  polylines: polylines,
+                  padding: const EdgeInsets.only(bottom: 8),
                   myLocationEnabled: false,
                   onMapCreated: (c) {
                     _map = c;
@@ -128,27 +171,24 @@ class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
             ],
           ),
         ),
-        _CountdownScope(
+        OfferCountdownScope(
           deadlineIso: ride['acceptDeadlineAt'] as String?,
+          onExpired: () => ref.read(rideAlarmServiceProvider).stop(),
           builder: (context, left, fraction) {
             final secs = left == null ? null : (left.inMilliseconds / 1000).ceil().clamp(0, 999);
             final urgent = left != null && left.inSeconds < 5;
+            // At zero the offer is dead server-side too: lock Accept at once instead of letting a late
+            // tap run a request that can only fail.
+            final expired = left != null && left == Duration.zero;
             return Container(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
               decoration: BoxDecoration(
                 color: colors.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                 border: Border.all(color: colors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
-                    blurRadius: 20,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                 child: SafeArea(
                   top: false,
                   child: Column(
@@ -158,7 +198,7 @@ class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
                       if (fraction != null)
                         LinearProgressIndicator(
                           value: fraction,
-                          minHeight: 4,
+                          minHeight: 6,
                           backgroundColor: colors.subtle,
                           color: urgent ? colors.drop : colors.pickup,
                         ),
@@ -168,97 +208,107 @@ class _IncomingRequestViewState extends ConsumerState<IncomingRequestView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              // Badges + countdown.
                               Row(
-                                children: [
-                                  _Pill(label: service, fill: colors.subtle, ink: colors.primary),
-                                  const SizedBox(width: 6),
-                                  _Pill(label: payLabel, fill: payFill, ink: payInk),
-                                  const Spacer(),
-                                  if (secs != null) ...[
-                                    _Pill(
-                                      label: '${secs}s',
-                                      fill: urgent ? colors.drop.withValues(alpha: dark ? 0.22 : 0.12) : colors.subtle,
-                                      ink: urgent ? colors.drop : colors.primary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                  ],
-                                  Semantics(
-                                    button: true,
-                                    label: l10n.skip,
-                                    child: InkWell(
-                                      onTap: _skipping ? null : _skip,
-                                      customBorder: const CircleBorder(),
-                                      child: Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: dark ? const Color(0xFF262629) : const Color(0xFFF1F5F9),
-                                        ),
-                                        child: _skipping
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(11),
-                                                child: CircularProgressIndicator(strokeWidth: 2),
-                                              )
-                                            : Icon(Icons.close_rounded, size: 20, color: colors.secondary),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 14),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                    child: Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
                                       children: [
-                                        Text(
-                                          heroText,
-                                          style: TextStyle(
-                                            fontSize: 30,
-                                            fontWeight: FontWeight.w700,
-                                            color: colors.primary,
-                                            fontFeatures: PrilaTheme.tabular,
-                                          ),
-                                        ),
-                                        Text(
-                                          hasNet ? l10n.youEarn : l10n.fare,
-                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.muted),
-                                        ),
-                                        if (hasNet)
-                                          Text(
-                                            l10n.afterPlatformFee(fareText),
-                                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: colors.muted),
-                                          ),
+                                        _Pill(label: service, fill: colors.subtle, ink: colors.primary),
+                                        _Pill(label: payLabel, fill: payFill, ink: colors.primary),
+                                        if (shakthi) _Pill(label: l10n.shakthiBadge, fill: colors.primary, ink: colors.onPrimary),
                                       ],
                                     ),
                                   ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      if (pickupKm != null) _DistancePill(text: l10n.distanceToPickup(pickupKm)),
-                                      if (pickupKm != null && tripKm != null) const SizedBox(height: 6),
-                                      if (tripKm != null) _DistancePill(text: l10n.tripDistance(tripKm)),
-                                    ],
+                                  if (secs != null) ...[
+                                    const SizedBox(width: 8),
+                                    _CountdownBadge(secs: secs, urgent: urgent, dark: dark),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              // Hero: net earnings.
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Text(
+                                    heroText,
+                                    style: TextStyle(
+                                      fontSize: 38,
+                                      fontWeight: FontWeight.w800,
+                                      color: colors.primary,
+                                      fontFeatures: PrilaTheme.tabular,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    hasNet ? l10n.youEarn : l10n.fare,
+                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.muted),
                                   ),
                                 ],
                               ),
+                              if (hasNet) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.afterPlatformFee(fareText),
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: colors.muted),
+                                ),
+                              ],
                               const SizedBox(height: 16),
                               LocationPairTile(
-                                pickupLabel: l10n.pickup,
-                                dropLabel: l10n.drop,
+                                pickupLabel: pickupLabel,
+                                dropLabel: dropLabel,
                                 pickup: placeName(ride['pickup'], l10n.pickup),
                                 drop: placeName(ride['drop'], l10n.drop),
                                 pickupSubtitle: sub(ride['pickup']),
                                 dropSubtitle: sub(ride['drop']),
                               ),
                               const SizedBox(height: 18),
-                              PrilaSlideButton(
-                                label: l10n.slideToAccept,
-                                trackColor: colors.pickup,
-                                onSlideComplete: widget.onAccept,
+                              // Skip (round) + wide Accept.
+                              Row(
+                                children: [
+                                  Semantics(
+                                    button: true,
+                                    label: l10n.skip,
+                                    child: Tooltip(
+                                      message: l10n.skip,
+                                      child: InkWell(
+                                        key: const ValueKey('skip-offer'),
+                                        onTap: _skipping || _accepting ? null : _skip,
+                                        customBorder: const CircleBorder(),
+                                        child: Container(
+                                          width: 54,
+                                          height: 54,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: colors.subtle,
+                                            border: Border.all(color: colors.border),
+                                          ),
+                                          child: _skipping
+                                              ? const Padding(
+                                                  padding: EdgeInsets.all(16),
+                                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                                )
+                                              : Icon(Icons.close_rounded, size: 26, color: colors.primary),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: PrilaPrimaryButton(
+                                      key: const ValueKey('accept-button'),
+                                      label: expired ? l10n.offerExpired : l10n.accept,
+                                      loading: _accepting,
+                                      color: colors.pickup,
+                                      foreground: colors.onPrimary,
+                                      onPressed: expired || _skipping ? null : _accept,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -295,24 +345,31 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _DistancePill extends StatelessWidget {
-  const _DistancePill({required this.text});
-  final String text;
+/// Seconds left to accept, readable at a glance: 22sp bold tabular numerals in a flat pill that turns
+/// red in the last 5 seconds. [secs] is whole seconds, never negative.
+class _CountdownBadge extends StatelessWidget {
+  const _CountdownBadge({required this.secs, required this.urgent, required this.dark});
+  final int secs;
+  final bool urgent;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.prilaColors;
+    final ink = urgent ? colors.drop : colors.primary;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: colors.subtle, borderRadius: BorderRadius.circular(10)),
+      constraints: const BoxConstraints(minWidth: 64, minHeight: 48),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: urgent ? colors.drop.withValues(alpha: dark ? 0.22 : 0.12) : colors.subtle,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: urgent ? colors.drop : colors.border, width: urgent ? 1.5 : 1),
+      ),
       child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-          color: colors.primary,
-          fontFeatures: PrilaTheme.tabular,
-        ),
+        '${secs}s',
+        key: const ValueKey('offer-countdown'),
+        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.1, color: ink, fontFeatures: PrilaTheme.tabular),
       ),
     );
   }
@@ -321,18 +378,22 @@ class _DistancePill extends StatelessWidget {
 /// Ticks four times a second toward the accept deadline and hands the time left to [builder].
 /// Total = time left when the request first appeared (the REST poll has no separate timeout).
 /// No deadline on the offer -> `left` and `fraction` are null and nothing counts down.
-class _CountdownScope extends StatefulWidget {
-  const _CountdownScope({required this.deadlineIso, required this.builder});
+class OfferCountdownScope extends StatefulWidget {
+  const OfferCountdownScope({super.key, required this.deadlineIso, required this.builder, this.onExpired});
   final String? deadlineIso;
+
+  /// Called once when the countdown reaches zero.
+  final VoidCallback? onExpired;
   final Widget Function(BuildContext context, Duration? left, double? fraction) builder;
 
   @override
-  State<_CountdownScope> createState() => _CountdownScopeState();
+  State<OfferCountdownScope> createState() => OfferCountdownScopeState();
 }
 
-class _CountdownScopeState extends State<_CountdownScope> {
+class OfferCountdownScopeState extends State<OfferCountdownScope> {
   Timer? _tick;
   Duration? _total;
+  var _expiredFired = false;
 
   DateTime? get _deadline => widget.deadlineIso == null ? null : DateTime.tryParse(widget.deadlineIso!)?.toLocal();
 
@@ -344,7 +405,12 @@ class _CountdownScopeState extends State<_CountdownScope> {
       final left = d.difference(DateTime.now());
       if (left > Duration.zero) _total = left;
       _tick = Timer.periodic(const Duration(milliseconds: 250), (_) {
-        if (mounted) setState(() {});
+        if (!mounted) return;
+        if (!_expiredFired && !d.isAfter(DateTime.now())) {
+          _expiredFired = true;
+          widget.onExpired?.call();
+        }
+        setState(() {});
       });
     }
   }

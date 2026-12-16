@@ -16,9 +16,13 @@ import 'package:pilot/core/widgets/prila_map.dart';
 import 'package:pilot/core/widgets/prila_slide_button.dart';
 import 'package:pilot/features/rides/application/pilot_ride_session.dart';
 import 'package:pilot/features/rides/data/navigation_launcher.dart';
+import 'package:pilot/core/storage/secure_store.dart';
+import 'package:pilot/core/widgets/maps_consent_sheet.dart';
 import 'package:pilot/features/rides/data/ride_repository.dart';
 import 'package:pilot/features/rides/domain/trip_actions.dart';
 import 'package:pilot/features/rides/domain/trip_view.dart';
+import 'package:pilot/features/support/application/help_router.dart';
+import 'package:pilot/features/support/domain/help_context.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
@@ -46,6 +50,7 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   Map<String, dynamic>? _ride;
   GoogleMapController? _map;
   List<LatLng> _route = const [];
+  final Set<String> _tags = {};
   String? _routeFor;
 
   @override
@@ -187,10 +192,13 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
     }
   }
 
-  Future<void> _sos() async {
-    final ok = await launchUrl(Uri(scheme: 'tel', path: '112'));
-    if (!ok && mounted) _snack(AppLocalizations.of(context).callFailed);
-  }
+  /// SOS / Safety: the shared live-trip help sheet. "Customer unreachable" reuses the cancel flow
+  /// (its reason list has "Rider not reachable") and is offered only while cancelling is allowed.
+  void _help() => HelpRouter.open(
+    context,
+    HelpContext.activeRide(widget.rideId),
+    onCustomerUnreachable: cancelReasonsFor(_stage, _ride).isEmpty || _busy ? null : _cancel,
+  );
 
   Future<void> _receiverDidntPay() async {
     final l10n = AppLocalizations.of(context);
@@ -271,6 +279,13 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   Future<void> _navigate() async {
     final to = _target;
     if (to == null) return;
+    // One-time, image-free consent before the first hand-off to the phone's maps app.
+    final store = ref.read(secureStoreProvider);
+    if (await store.read(SecureStore.mapsConsentKey) != '1') {
+      if (!mounted) return;
+      if (!await MapsConsentSheet.show(context)) return;
+      await store.write(SecureStore.mapsConsentKey, '1');
+    }
     final ok = await openNavigation(
       to,
       twoWheeler: isTwoWheeler(_ride?['serviceType'] as String?),
@@ -426,20 +441,29 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
                 // Positioned: under StackFit.expand a non-positioned child is forced to fill the
                 // whole stack, which blew this button up into a screen-sized white circle.
                 Positioned(
+                  left: 12,
+                  bottom: 12,
+                  child: _MapButton(
+                    icon: Icons.my_location_rounded,
+                    tooltip: l10n.showWholeRoute,
+                    onTap: _fit,
+                  ),
+                ),
+                // Instruction banner: what to do now + the landmark it is about.
+                Positioned(
                   top: 0,
                   left: 0,
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: _MapButton(
-                        icon: Icons.my_location_rounded,
-                        tooltip: l10n.showWholeRoute,
-                        onTap: _fit,
-                      ),
+                  right: 0,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: _InstructionBanner(
+                      stage: stage,
+                      ride: _ride!,
+                      settling: _settling,
                     ),
                   ),
                 ),
-                if (!_settling)
+                if (!_settling && stage != TripStage.atPickup)
                   Positioned(
                     right: 12,
                     bottom: 12,
@@ -489,7 +513,9 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
             },
             rating: _rating,
             onRating: (v) => setState(() => _rating = v),
-            onSos: _sos,
+            onSos: _help,
+            tags: _tags,
+            onTag: (t) => setState(() => _tags.contains(t) ? _tags.remove(t) : _tags.add(t)),
             onDone: () => _run(() async {
               final repo = ref.read(pilotRideRepositoryProvider);
               final ride = await repo.complete(
@@ -498,7 +524,7 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
               );
               if (_rating > 0) {
                 try {
-                  await repo.rate(widget.rideId, _rating);
+                  await repo.rate(widget.rideId, _rating, tags: _tags.toList());
                 } catch (_) {
                   // The ride is already completed; a missed rating must not block the pilot.
                 }
@@ -535,6 +561,8 @@ class _TripPanel extends StatelessWidget {
     required this.rating,
     required this.onRating,
     required this.onSos,
+    required this.tags,
+    required this.onTag,
     required this.onDone,
     required this.onExit,
   });
@@ -565,6 +593,8 @@ class _TripPanel extends StatelessWidget {
   final int rating;
   final ValueChanged<int> onRating;
   final VoidCallback onSos;
+  final Set<String> tags;
+  final ValueChanged<String> onTag;
 
   /// Settlement "Done": completes the ride with the cash flag, then sends the rating.
   final VoidCallback onDone;
@@ -576,8 +606,6 @@ class _TripPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-
     final toDrop = stage.headsToDrop;
     final place = toDrop ? ride['drop'] : ride['pickup'];
     final placePoint = placeLatLng(place);
@@ -602,9 +630,9 @@ class _TripPanel extends StatelessWidget {
     }
 
     final headline = switch (stage) {
-      TripStage.toPickup => l10n.goToPickup,
-      TripStage.atPickup => l10n.askRiderOtp,
-      TripStage.onTrip => l10n.dropRider,
+      TripStage.toPickup => l10n.headingToPickup,
+      TripStage.atPickup => l10n.waitingForRider,
+      TripStage.onTrip => l10n.headingToDrop,
       TripStage.done => ride['status']?.toString() ?? '',
     };
 
@@ -632,15 +660,8 @@ class _TripPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         border: Border.all(color: colors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, -4),
-          ),
-        ],
       ),
       // Never taller than the screen allows once the keyboard is up; scrolls instead of overflowing.
       constraints: BoxConstraints(maxHeight: screenH * 0.72),
@@ -657,9 +678,7 @@ class _TripPanel extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: dark
-                        ? const Color(0xFF3A3A3C)
-                        : const Color(0xFFCBD5E1),
+                    color: colors.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -672,6 +691,9 @@ class _TripPanel extends StatelessWidget {
                   promoPaise: promoPaise,
                   rating: rating,
                   onRating: onRating,
+                  tags: tags,
+                  onTag: onTag,
+                  ride: ride,
                   busy: busy,
                   onDone: onDone,
                   onReceiverDidntPay: onReceiverDidntPay,
@@ -764,34 +786,7 @@ class _TripPanel extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Semantics(
-                        button: true,
-                        label: l10n.sos,
-                        child: InkWell(
-                          onTap: onSos,
-                          customBorder: const CircleBorder(),
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: colors.danger.withValues(
-                                alpha: dark ? 0.22 : 0.12,
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                l10n.sos,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colors.danger,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      TripSosButton(onPressed: onSos),
                     ],
                   ),
                 const SizedBox(height: 16),
@@ -819,7 +814,11 @@ class _TripPanel extends StatelessWidget {
                         key: ValueKey('otp-$otpKey'),
                         length: 4,
                         onChanged: onOtpChanged,
-                        onCompleted: onOtpChanged,
+                        // Auto-verify on the 4th digit (a cash-first parcel still waits for the tick).
+                        onCompleted: (v) {
+                          onOtpChanged(v);
+                          if (!busy && payLine != PaymentLine.collectFromSender) onStart();
+                        },
                       ),
                       if (payLine == PaymentLine.collectFromSender) ...[
                         const SizedBox(height: 14),
@@ -893,12 +892,11 @@ class _TripPanel extends StatelessWidget {
                       style: TextButton.styleFrom(
                         foregroundColor: colors.danger,
                         minimumSize: const Size.fromHeight(48),
-                        textStyle: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
                       ),
-                      child: Text(l10n.cancelRide),
+                      child: Text(
+                        l10n.cancelRide,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
               ],
@@ -971,12 +969,12 @@ class _RiderFareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF1C1C1E) : const Color(0xFFF8FAFC),
+        color: colors.subtle,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
@@ -1017,17 +1015,18 @@ class _RiderFareCard extends StatelessWidget {
                 onTap: onCall,
                 customBorder: const CircleBorder(),
                 child: Container(
-                  width: 38,
-                  height: 38,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: dark
-                        ? colors.pickup.withValues(alpha: 0.18)
-                        : const Color(0xFFDCFCE7),
+                    color: Color.alphaBlend(
+                      colors.pickup.withValues(alpha: 0.16),
+                      colors.surface,
+                    ),
                   ),
                   child: Icon(
                     Icons.call_rounded,
-                    size: 18,
+                    size: 22,
                     color: colors.pickup,
                   ),
                 ),
@@ -1093,6 +1092,9 @@ class _SettlementBody extends StatelessWidget {
     required this.promoPaise,
     required this.rating,
     required this.onRating,
+    required this.tags,
+    required this.onTag,
+    required this.ride,
     required this.busy,
     required this.onDone,
     required this.onReceiverDidntPay,
@@ -1103,15 +1105,82 @@ class _SettlementBody extends StatelessWidget {
   final int promoPaise;
   final int rating;
   final ValueChanged<int> onRating;
+  final Set<String> tags;
+  final ValueChanged<String> onTag;
+  final Map<String, dynamic> ride;
   final bool busy;
   final VoidCallback onDone;
   final VoidCallback? onReceiverDidntPay;
+
+  static String _rs(num paise) => '₹${(paise / 100).toStringAsFixed(0)}';
+
+  void _showBreakdown(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.prilaColors;
+    final total = (ride['fareTotalPaise'] as num?) ?? 0;
+    final rawNet = ride['pilotNetPaise'];
+    final net = rawNet is num ? rawNet : (num.tryParse('${rawNet ?? ''}') ?? 0);
+    Widget line(String label, String value, {bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                color: bold ? colors.primary : colors.secondary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              color: colors.primary,
+              fontFeatures: PrilaTheme.tabular,
+            ),
+          ),
+        ],
+      ),
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colors.border),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.fareBreakdown,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: colors.primary),
+              ),
+              const SizedBox(height: 8),
+              line(l10n.riderPays, _rs(total)),
+              if (promoPaise > 0) line(l10n.promoLabel, '-${_rs(promoPaise)}'),
+              if (net > 0 && total > net) line(l10n.platformFee, '-${_rs(total - net)}'),
+              Divider(color: colors.border),
+              line(l10n.youEarn, net > 0 ? _rs(net) : _rs(total), bold: true),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final cashDue =
         payLine == PaymentLine.collectAtEnd ||
         payLine == PaymentLine.collectFromReceiver;
@@ -1120,6 +1189,11 @@ class _SettlementBody extends StatelessWidget {
       PaymentLine.collectAtEnd => l10n.collectCashBig(fareText),
       _ => l10n.tripCompleteTitle,
     };
+    final tagLabels = <(String, String)>[
+      ('polite', l10n.tagPolite),
+      ('on_time', l10n.tagOnTime),
+      ('friendly', l10n.tagFriendly),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1128,7 +1202,7 @@ class _SettlementBody extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 30,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
             color: colors.primary,
             fontFeatures: PrilaTheme.tabular,
@@ -1139,43 +1213,41 @@ class _SettlementBody extends StatelessWidget {
           Text(
             l10n.paidAtPickup,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: colors.pickup,
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.pickup),
           ),
         ],
-        if (promoPaise > 0) ...[
-          const SizedBox(height: 14),
+        // Tappable fare breakdown.
+        Center(
+          child: TextButton.icon(
+            onPressed: () => _showBreakdown(context),
+            icon: Icon(Icons.chevron_right_rounded, size: 20, color: colors.secondary),
+            iconAlignment: IconAlignment.end,
+            label: Text(
+              l10n.fareBreakdown,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: colors.secondary),
+            ),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          ),
+        ),
+        if (promoPaise > 0)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: dark
-                  ? colors.pickup.withValues(alpha: 0.18)
-                  : const Color(0xFFDCFCE7),
+              color: Color.alphaBlend(colors.pickup.withValues(alpha: 0.14), colors.surface),
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colors.pickup.withValues(alpha: 0.5)),
             ),
             child: Text(
-              l10n.promoApplied('₹${(promoPaise / 100).toStringAsFixed(0)}'),
+              l10n.promoApplied(_rs(promoPaise)),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: dark ? const Color(0xFF4ADE80) : const Color(0xFF15803D),
-              ),
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: colors.primary),
             ),
           ),
-        ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         Text(
           l10n.rateRider,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: colors.muted,
-          ),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: colors.muted),
         ),
         const SizedBox(height: 6),
         Row(
@@ -1192,13 +1264,44 @@ class _SettlementBody extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(5),
                     child: Icon(
-                      i <= rating
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
+                      i <= rating ? Icons.star_rounded : Icons.star_outline_rounded,
                       size: 38,
-                      color: i <= rating
-                          ? const Color(0xFFF59E0B)
-                          : colors.border,
+                      color: i <= rating ? colors.primary : colors.border,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (key, label) in tagLabels)
+              Semantics(
+                button: true,
+                selected: tags.contains(key),
+                child: InkWell(
+                  onTap: () => onTag(key),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: tags.contains(key) ? colors.primary : colors.subtle,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: tags.contains(key) ? colors.primary : colors.border),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: tags.contains(key) ? colors.onPrimary : colors.primary,
+                      ),
                     ),
                   ),
                 ),
@@ -1234,6 +1337,75 @@ class _SettlementBody extends StatelessWidget {
   }
 }
 
+/// Top-of-map instruction: what to do now and the landmark it is about (Uber / Rapido style).
+class _InstructionBanner extends StatelessWidget {
+  const _InstructionBanner({
+    required this.stage,
+    required this.ride,
+    required this.settling,
+  });
+  final TripStage stage;
+  final Map<String, dynamic> ride;
+  final bool settling;
+
+  @override
+  Widget build(BuildContext context) {
+    if (settling || stage == TripStage.done) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final colors = context.prilaColors;
+    final toDrop = stage.headsToDrop;
+    final title = switch (stage) {
+      TripStage.toPickup => l10n.headingToPickup,
+      TripStage.atPickup => l10n.waitingForRider,
+      TripStage.onTrip => l10n.headingToDrop,
+      TripStage.done => '',
+    };
+    final landmark = placeName(toDrop ? ride['drop'] : ride['pickup'], toDrop ? l10n.drop : l10n.pickup);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: toDrop ? colors.drop : colors.pickup,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: colors.muted),
+                ),
+                Text(
+                  landmark,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.primary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// "00:42" — how long the pilot has been waiting at the pickup.
 class _WaitTimer extends StatefulWidget {
   const _WaitTimer({required this.since});
@@ -1263,7 +1435,7 @@ class _WaitTimerState extends State<_WaitTimer> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.prilaColors;
     final elapsed = DateTime.now().difference(widget.since ?? _fallbackStart);
     final secs = elapsed.isNegative ? 0 : elapsed.inSeconds;
     final text =
@@ -1271,17 +1443,16 @@ class _WaitTimerState extends State<_WaitTimer> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: dark
-            ? const Color(0xFFB45309).withValues(alpha: 0.25)
-            : const Color(0xFFFEF3C7),
+        color: colors.subtle,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: colors.border),
       ),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          color: dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          color: colors.primary,
           fontFeatures: PrilaTheme.tabular,
         ),
       ),
@@ -1311,7 +1482,42 @@ class _MapButton extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onTap,
         icon: Icon(icon, color: colors.primary),
-        constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      ),
+    );
+  }
+}
+
+/// SOS in the trip header: 48x48 round tap target (one-handed, in a moving vehicle), 12sp bold label.
+class TripSosButton extends StatelessWidget {
+  const TripSosButton({super.key, required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.prilaColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: l10n.sos,
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.danger.withValues(alpha: dark ? 0.22 : 0.12),
+          ),
+          child: Center(
+            child: Text(
+              l10n.sos,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: colors.danger),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1329,15 +1535,18 @@ class _NavigatePill extends StatelessWidget {
     // Ink-coloured in both themes: navy in light, white in dark (text flips with it).
     return Material(
       color: colors.primary,
-      shape: const StadiumBorder(),
-      elevation: 3,
-      shadowColor: Colors.black38,
+      shape: StadiumBorder(side: BorderSide(color: colors.border)),
+      elevation: 0,
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
-        child: Padding(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Row(
+          child: Center(
+            widthFactor: 1,
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.navigation_rounded, size: 18, color: colors.onPrimary),
@@ -1352,6 +1561,8 @@ class _NavigatePill extends StatelessWidget {
               ),
             ],
           ),
+          ),
+        ),
         ),
       ),
     );
