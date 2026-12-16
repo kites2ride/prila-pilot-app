@@ -39,6 +39,7 @@
   "walletTab": "Wallet",
   "youAreOnline": "You're Online",
   "youAreOffline": "You're Offline",
+  "acceptRide": "Accept Ride",
   "accept": "Accept",
   "skip": "Skip",
   "obLangTitle": "Choose your language",
@@ -816,5 +817,27 @@
   "callHelpline": "Call Helpline",
   "activeHelpHelplineBody": "Talk to Prila support about this trip.",
   "emergency112": "Emergency 112",
-  "emergency112Body": "Police, ambulance or fire."
+  "emergency112Body": "Police, ambulance or fire.",
+  "waitFreeEndsIn": "Free wait ends in {time}",
+  "@waitFreeEndsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitBillable": "Billable wait {time} · ₹{rate}/min",
+  "@waitBillable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingCharge": "Waiting charge",
+  "errTooFarFromPickup": "Move within 150m of the pickup point to mark Arrived",
+  "errLocationUnavailable": "Turn on location so we can confirm you are at the pickup"
 }

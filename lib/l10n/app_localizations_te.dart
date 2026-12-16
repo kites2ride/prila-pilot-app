@@ -111,6 +111,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get youAreOffline => 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు';
 
   @override
+  String get acceptRide => 'రైడ్ అంగీకరించు';
+
+  @override
   String get accept => 'అంగీకరించు';
 
   @override
@@ -1256,7 +1259,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get platformFeeCommission => 'ప్లాట్‌ఫాం ఫీజు / కమిషన్';
 
   @override
-  String get waitingCharge => 'వెయిటింగ్ ఛార్జ్';
+  String get waitingCharge => 'వెయిటింగ్ చార్జ్';
 
   @override
   String get surgeCharge => 'సర్జ్';
@@ -1720,4 +1723,22 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get emergency112Body => 'పోలీస్, అంబులెన్స్ లేదా ఫైర్.';
+
+  @override
+  String waitFreeEndsIn(String time) {
+    return 'ఉచిత వెయిటింగ్ $timeలో ముగుస్తుంది';
+  }
+
+  @override
+  String waitBillable(String time, String rate) {
+    return 'చార్జ్ అయ్యే వెయిటింగ్ $time · ₹$rate/నిమి';
+  }
+
+  @override
+  String get errTooFarFromPickup =>
+      'చేరుకున్నట్లు గుర్తించడానికి పికప్ పాయింట్‌కు 150 మీటర్ల లోపలకు వెళ్లండి';
+
+  @override
+  String get errLocationUnavailable =>
+      'మీరు పికప్ వద్ద ఉన్నారని నిర్ధారించడానికి లొకేషన్ ఆన్ చేయండి';
 }

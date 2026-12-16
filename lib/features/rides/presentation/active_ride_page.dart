@@ -21,6 +21,9 @@ import 'package:pilot/core/widgets/maps_consent_sheet.dart';
 import 'package:pilot/features/rides/data/ride_repository.dart';
 import 'package:pilot/features/rides/domain/trip_actions.dart';
 import 'package:pilot/features/rides/domain/trip_view.dart';
+import 'package:pilot/core/errors/error_text.dart';
+import 'package:pilot/features/rides/presentation/fare_breakdown.dart';
+import 'package:pilot/features/rides/presentation/pickup_wait_timer.dart';
 import 'package:pilot/features/support/application/help_router.dart';
 import 'package:pilot/features/support/domain/help_context.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -138,6 +141,8 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
   String _errorText(Object e) {
     final l10n = AppLocalizations.of(context);
     if (e is! AppFailure) return l10n.errorGeneric;
+    final fixable = arrivedErrorText(l10n, e);
+    if (fixable != null) return fixable;
     return switch (e.code) {
       'CASH_FIRST' => l10n.collectFromSender(_fareText),
       'RIDE_IN_PROGRESS' => l10n.tripStartedNoCancel,
@@ -491,10 +496,13 @@ class _ActiveRidePageState extends ConsumerState<ActiveRidePage> {
             onCallSender: canCallSender(stage, _ride) ? _callSender : null,
             onReceiverDidntPay: _busy ? null : _receiverDidntPay,
             onOtpChanged: (v) => setState(() => _otp = v),
-            onArrived: () => _run(
-              () =>
-                  ref.read(pilotRideRepositoryProvider).arrived(widget.rideId),
-            ),
+            onArrived: () => _run(() {
+              // Last known fix from the existing position stream; no fix = {} and the server falls back.
+              final pos = ref.read(pilotPositionProvider).valueOrNull;
+              return ref
+                  .read(pilotRideRepositoryProvider)
+                  .arrived(widget.rideId, lat: pos?.latitude, lng: pos?.longitude);
+            }),
             onStart: () => _run(
               () => ref
                   .read(pilotRideRepositoryProvider)
@@ -712,9 +720,7 @@ class _TripPanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (stage == TripStage.atPickup)
-                      _WaitTimer(since: _arrivedAt(ride))
-                    else if (stage == TripStage.onTrip)
+                    if (stage == TripStage.onTrip)
                       _EtaPill(text: _dropEta(l10n))
                     else if (distanceLine != null)
                       Text(
@@ -727,6 +733,13 @@ class _TripPanel extends StatelessWidget {
                       ),
                   ],
                 ),
+                if (stage == TripStage.atPickup) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: PickupWaitTimer(ride: ride),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 // 2. Who / where
                 if (stage == TripStage.toPickup || stage == TripStage.atPickup)
@@ -934,19 +947,6 @@ class _TripPanel extends StatelessWidget {
     final name = raw?.toString().trim();
     return (name == null || name.isEmpty) ? null : name;
   }
-
-  /// When the pilot marked "arrived" (from the ride timeline), if present.
-  static DateTime? _arrivedAt(Map<String, dynamic> ride) {
-    final tl = ride['timeline'];
-    if (tl is! List) return null;
-    for (final e in tl.reversed) {
-      if (e is Map && e['to'] == 'pilot_arrived') {
-        final at = DateTime.tryParse(e['at']?.toString() ?? '');
-        if (at != null) return at.toLocal();
-      }
-    }
-    return null;
-  }
 }
 
 /// Rider name + optional Call + pickup address on the left, fare and payment on the right.
@@ -1115,37 +1115,7 @@ class _SettlementBody extends StatelessWidget {
   static String _rs(num paise) => '₹${(paise / 100).toStringAsFixed(0)}';
 
   void _showBreakdown(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
-    final total = (ride['fareTotalPaise'] as num?) ?? 0;
-    final rawNet = ride['pilotNetPaise'];
-    final net = rawNet is num ? rawNet : (num.tryParse('${rawNet ?? ''}') ?? 0);
-    Widget line(String label, String value, {bool bold = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                color: bold ? colors.primary : colors.secondary,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: colors.primary,
-              fontFeatures: PrilaTheme.tabular,
-            ),
-          ),
-        ],
-      ),
-    );
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: colors.surface,
@@ -1156,22 +1126,7 @@ class _SettlementBody extends StatelessWidget {
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.fareBreakdown,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: colors.primary),
-              ),
-              const SizedBox(height: 8),
-              line(l10n.riderPays, _rs(total)),
-              if (promoPaise > 0) line(l10n.promoLabel, '-${_rs(promoPaise)}'),
-              if (net > 0 && total > net) line(l10n.platformFee, '-${_rs(total - net)}'),
-              Divider(color: colors.border),
-              line(l10n.youEarn, net > 0 ? _rs(net) : _rs(total), bold: true),
-            ],
-          ),
+          child: FareBreakdownContent(ride: ride, promoPaise: promoPaise),
         ),
       ),
     );
@@ -1229,6 +1184,7 @@ class _SettlementBody extends StatelessWidget {
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           ),
         ),
+        WaitingChargeRow(ride: ride),
         if (promoPaise > 0)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1401,60 +1357,6 @@ class _InstructionBanner extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// "00:42" — how long the pilot has been waiting at the pickup.
-class _WaitTimer extends StatefulWidget {
-  const _WaitTimer({required this.since});
-  final DateTime? since;
-
-  @override
-  State<_WaitTimer> createState() => _WaitTimerState();
-}
-
-class _WaitTimerState extends State<_WaitTimer> {
-  late final DateTime _fallbackStart = DateTime.now();
-  Timer? _tick;
-
-  @override
-  void initState() {
-    super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.prilaColors;
-    final elapsed = DateTime.now().difference(widget.since ?? _fallbackStart);
-    final secs = elapsed.isNegative ? 0 : elapsed.inSeconds;
-    final text =
-        '${(secs ~/ 60).toString().padLeft(2, '0')}:${(secs % 60).toString().padLeft(2, '0')}';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: colors.subtle,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colors.border),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
-          color: colors.primary,
-          fontFeatures: PrilaTheme.tabular,
-        ),
       ),
     );
   }

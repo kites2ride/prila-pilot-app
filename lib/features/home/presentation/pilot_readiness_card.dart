@@ -1,28 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
 import 'package:pilot/features/account/domain/pilot_profile_view.dart';
 import 'package:pilot/features/account/presentation/kyc_badge_pill.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
-import 'package:pilot/features/money/presentation/wallet_page.dart';
 import 'package:pilot/l10n/app_localizations.dart';
 
-/// Home, below today's stats: vehicle + plate, KYC pill (opens KYC only while incomplete) and a
-/// wallet / cash-dues row that opens the Wallet. Read-only; no business logic.
+/// Home, below today's stats: vehicle + plate and the KYC pill (opens KYC only while incomplete).
+/// Read-only; no business logic. Wallet lives in its own bottom-nav tab, not here.
 class PilotReadinessCard extends ConsumerWidget {
   const PilotReadinessCard({super.key});
-
-  String _inr(num? paise) => '₹${((paise ?? 0) / 100).toStringAsFixed(0)}';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.prilaColors;
-    final kycAsync = ref.watch(kycStatusProvider);
-    final wallet = ref.watch(walletProvider).valueOrNull;
-    final kyc = kycAsync.valueOrNull;
+    final kyc = ref.watch(kycStatusProvider).valueOrNull;
     final badge = KycBadge.of(kyc?.status);
     final route = badge.route;
     final vehicle = vehicleLine(
@@ -30,7 +26,6 @@ class PilotReadinessCard extends ConsumerWidget {
       kyc?.vehicleType ?? kyc?.profile.vehicleType,
       kyc?.vehicleNumber,
     );
-    final dues = (wallet?['duesPaise'] as num?) ?? 0;
 
     return Container(
       decoration: BoxDecoration(
@@ -39,105 +34,48 @@ class PilotReadinessCard extends ConsumerWidget {
         border: Border.all(color: colors.border),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          InkWell(
-            onTap: route == null
-                ? null
-                : () async {
-                    await context.push(route);
-                    ref.invalidate(kycStatusProvider);
-                  },
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  _IconDisc(icon: Icons.two_wheeler_rounded),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.yourVehicle,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: colors.muted,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          vehicle.isEmpty ? '—' : vehicle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: colors.primary,
-                            fontFeatures: PrilaTheme.tabular,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (kyc != null) ...[
-                    const SizedBox(width: 8),
-                    // Capped, not Flexible: a Flexible pill took half the row and cut the plate number.
-                    ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: KycBadgePill(badge: badge)),
-                  ],
-                ],
+      child: InkWell(
+        onTap: route == null
+            ? null
+            : () async {
+                await context.push(route);
+                ref.invalidate(kycStatusProvider);
+              },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.subtle,
+                ),
+                child: Icon(
+                  LucideIcons.bike,
+                  size: 20,
+                  color: colors.secondary,
+                ),
               ),
-            ),
-          ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            indent: 16,
-            endIndent: 16,
-            color: colors.border,
-          ),
-          InkWell(
-            onTap: () async {
-              await context.push('/wallet');
-              ref.invalidate(walletProvider);
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  _IconDisc(icon: Icons.account_balance_wallet_outlined),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.walletTab,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: colors.primary,
-                          ),
-                        ),
-                        if (wallet != null)
-                          Text(
-                            dues > 0
-                                ? l10n.cashDuesAmount(_inr(dues))
-                                : l10n.noCashDues,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                              color: dues > 0 ? colors.danger : colors.muted,
-                              fontFeatures: PrilaTheme.tabular,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (wallet != null)
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      _inr(wallet['balancePaise'] as num?),
+                      l10n.yourVehicle,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: colors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      vehicle.isEmpty ? '—' : vehicle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -145,29 +83,21 @@ class PilotReadinessCard extends ConsumerWidget {
                         fontFeatures: PrilaTheme.tabular,
                       ),
                     ),
-                  Icon(Icons.chevron_right_rounded, color: colors.muted),
-                ],
+                  ],
+                ),
               ),
-            ),
+              if (kyc != null) ...[
+                const SizedBox(width: 8),
+                // Capped, not Flexible: a Flexible pill took half the row and cut the plate number.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: KycBadgePill(badge: badge),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-class _IconDisc extends StatelessWidget {
-  const _IconDisc({required this.icon});
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.prilaColors;
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: colors.subtle),
-      child: Icon(icon, size: 20, color: colors.secondary),
     );
   }
 }

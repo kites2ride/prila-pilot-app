@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'You\'re Offline'**
   String get youAreOffline;
 
+  /// No description provided for @acceptRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Ride'**
+  String get acceptRide;
+
   /// No description provided for @accept.
   ///
   /// In en, this message translates to:
@@ -3091,6 +3097,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Police, ambulance or fire.'**
   String get emergency112Body;
+
+  /// No description provided for @waitFreeEndsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Free wait ends in {time}'**
+  String waitFreeEndsIn(String time);
+
+  /// No description provided for @waitBillable.
+  ///
+  /// In en, this message translates to:
+  /// **'Billable wait {time} · ₹{rate}/min'**
+  String waitBillable(String time, String rate);
+
+  /// No description provided for @errTooFarFromPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Move within 150m of the pickup point to mark Arrived'**
+  String get errTooFarFromPickup;
+
+  /// No description provided for @errLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location so we can confirm you are at the pickup'**
+  String get errLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

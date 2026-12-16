@@ -22,3 +22,14 @@ String? referralErrorText(AppLocalizations l10n, Object error) {
     _ => null,
   };
 }
+
+/// Localized line for the ride-action codes the pilot can fix on the spot (Arrived geofence), or null
+/// when [error] is not one of them.
+String? arrivedErrorText(AppLocalizations l10n, Object error) {
+  if (error is! AppFailure) return null;
+  return switch (error.code) {
+    'PILOT_TOO_FAR_FROM_PICKUP' => l10n.errTooFarFromPickup,
+    'LOCATION_UNAVAILABLE' => l10n.errLocationUnavailable,
+    _ => null,
+  };
+}

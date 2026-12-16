@@ -110,6 +110,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youAreOffline => 'You\'re Offline';
 
   @override
+  String get acceptRide => 'Accept Ride';
+
+  @override
   String get accept => 'Accept';
 
   @override
@@ -1712,4 +1715,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergency112Body => 'Police, ambulance or fire.';
+
+  @override
+  String waitFreeEndsIn(String time) {
+    return 'Free wait ends in $time';
+  }
+
+  @override
+  String waitBillable(String time, String rate) {
+    return 'Billable wait $time · ₹$rate/min';
+  }
+
+  @override
+  String get errTooFarFromPickup =>
+      'Move within 150m of the pickup point to mark Arrived';
+
+  @override
+  String get errLocationUnavailable =>
+      'Turn on location so we can confirm you are at the pickup';
 }

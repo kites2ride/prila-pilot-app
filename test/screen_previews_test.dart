@@ -30,7 +30,7 @@ import 'package:pilot/features/auth/presentation/otp_page.dart';
 import 'package:pilot/features/auth/presentation/phone_login_page.dart';
 import 'package:pilot/features/gates/presentation/maintenance_page.dart';
 import 'package:pilot/features/gates/presentation/update_page.dart';
-import 'package:pilot/features/home/presentation/incoming_request_view.dart';
+import 'package:pilot/features/home/presentation/order_card.dart';
 import 'package:pilot/features/home/presentation/pilot_home_shell.dart';
 import 'package:pilot/features/kyc/presentation/doc_capture_page.dart';
 import 'package:pilot/features/kyc/presentation/kyc_page.dart';
@@ -291,11 +291,11 @@ class _Incoming extends StatelessWidget {
   final String service;
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: IncomingRequestView(
+    body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: OrderCard(
       ride: _ride('searching', service: service, deadline: DateTime.now().add(const Duration(seconds: 11)).toUtc().toIso8601String()),
       onSkip: () async {},
       onAccept: () async => true,
-    ),
+    )),
   );
 }
 

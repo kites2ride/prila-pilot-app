@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:pilot/core/errors/app_failure.dart';
 import 'package:pilot/core/widgets/prila_bottom_nav.dart';
 import 'package:pilot/features/home/presentation/requests_home_view.dart';
-import 'package:pilot/features/home/presentation/incoming_request_view.dart';
 import 'package:pilot/features/kyc/data/kyc_repository.dart';
 import 'package:pilot/core/notifications/pilot_gps_alert_service.dart';
 import 'package:pilot/features/location/gps_warning_banner.dart';
@@ -378,51 +377,38 @@ class _PilotHomeShellState extends ConsumerState<PilotHomeShell>
       }
     });
     final pages = [
-      _RequestTab(
-        online: online,
-        toggling: _toggling,
-        onToggle: _setOnline,
-        onOpenEarnings: () => setState(() => _index = 1),
-      ),
+      _RequestTab(online: online, toggling: _toggling, onToggle: _setOnline),
       const EarningsTab(),
       const ReviewsTab(),
     ];
-    // The capsule hides only under a full-screen incoming request.
-    final rideStatus =
-        ref.watch(pilotOfferProvider).valueOrNull?['status'] as String?;
     return PopScope(
       canPop: _index == 0 && _exitArmed && !_rideIsActive(),
       onPopInvokedWithResult: (didPop, _) => _onBack(didPop),
       child: Scaffold(
         extendBody: true,
-        // Requests is a full-screen map with its own top bar (and GPS banner); other tabs sit under
-        // the flat GPS warning.
-        body: _index == 0
-            ? pages[0]
-            : Column(
-                children: [
-                  SafeArea(bottom: false, child: const GpsWarningBanner()),
-                  Expanded(child: pages[_index]),
-                ],
-              ),
-        bottomNavigationBar: online && rideStatus == 'searching' && _index == 0
-            ? null
-            : PrilaBottomNav(
-                index: _index,
-                onChanged: (i) {
-                  if (i == 3) {
-                    context.push('/wallet');
-                    return;
-                  }
-                  setState(() => _index = i);
-                },
-                labels: [
-                  l10n.requestTab,
-                  l10n.earningTab,
-                  l10n.reviewTab,
-                  l10n.walletTab,
-                ],
-              ),
+        // Flat GPS warning above every tab (and mirrored on the trip screen).
+        body: Column(
+          children: [
+            SafeArea(bottom: false, child: const GpsWarningBanner()),
+            Expanded(child: pages[_index]),
+          ],
+        ),
+        bottomNavigationBar: PrilaBottomNav(
+          index: _index,
+          onChanged: (i) {
+            if (i == 3) {
+              context.push('/wallet');
+              return;
+            }
+            setState(() => _index = i);
+          },
+          labels: [
+            l10n.requestTab,
+            l10n.earningTab,
+            l10n.reviewTab,
+            l10n.walletTab,
+          ],
+        ),
       ),
     );
   }
@@ -433,16 +419,13 @@ class _RequestTab extends ConsumerWidget {
     required this.online,
     required this.toggling,
     required this.onToggle,
-    required this.onOpenEarnings,
   });
   final bool online;
   final bool toggling;
   final ValueChanged<bool> onToggle;
-  final VoidCallback onOpenEarnings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final offerAsync = ref.watch(pilotOfferProvider);
     // Ring while a new ride request is waiting; stop once accepted / taken / expired.
     final alarm = ref.watch(rideAlarmServiceProvider);
     ref.listen(pilotOfferProvider, (prev, next) {
@@ -457,79 +440,72 @@ class _RequestTab extends ConsumerWidget {
     ref.listen(pilotOnlineProvider, (prev, next) {
       if (!next) unawaited(alarm.stop());
     });
-    final ride = offerAsync.valueOrNull;
-    final status = ride?['status'] as String?;
-    final isOffer = status == 'searching';
-    if (online && isOffer && ride != null) {
-      return IncomingRequestView(
-        key: ValueKey(ride['id']),
-        ride: ride,
-        onSkip: () async {
-          unawaited(
-            alarm.stop(),
-          ); // Decline: silence at once, before the network call
-          final id = ride['id'] as String?;
-          if (id == null) return;
-          try {
-            await ref.read(pilotRideRepositoryProvider).skip(id);
-            await ref.read(pilotOfferProvider.notifier).refresh();
-          } catch (e) {
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(actionErrorText(AppLocalizations.of(context), e)),
-              ),
+    Future<void> onSkip(Map<String, dynamic> ride) async {
+      unawaited(
+        alarm.stop(),
+      ); // Decline: silence at once, before the network call
+      final id = ride['id'] as String?;
+      if (id == null) return;
+      try {
+        await ref.read(pilotRideRepositoryProvider).skip(id);
+        await ref.read(pilotOfferProvider.notifier).refresh();
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(actionErrorText(AppLocalizations.of(context), e)),
+          ),
+        );
+      }
+    }
+
+    // true = accepted (card stays locked while the trip screen opens); false = failed, retry.
+    Future<bool> onAccept(Map<String, dynamic> ride) async {
+      unawaited(
+        alarm.stop(),
+      ); // Accept: silence at once, before the network call
+      final id = ride['id'] as String?;
+      if (id == null) return false;
+      try {
+        final accepted = await ref
+            .read(pilotRideRepositoryProvider)
+            .accept(
+              id,
+              'accept-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 32)}',
             );
-          }
-        },
-        // true = accepted (slider stays locked while the trip screen opens); false = failed, retry.
-        onAccept: () async {
-          unawaited(
-            alarm.stop(),
-          ); // Accept: silence at once, before the network call
-          final id = ride['id'] as String?;
-          if (id == null) return false;
-          try {
-            final accepted = await ref
-                .read(pilotRideRepositoryProvider)
-                .accept(
-                  id,
-                  'accept-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 32)}',
-                );
-            await ref.read(pilotOfferProvider.notifier).refresh();
-            final aid = accepted['id'] as String?;
-            if (aid != null && context.mounted) context.push('/ride/$aid');
-            return true;
-          } catch (e) {
-            if (context.mounted) {
-              final l10n = AppLocalizations.of(context);
-              // Someone else got it / the offer lapsed: say so plainly and drop the stale card.
-              final code = e is AppFailure ? e.code : null;
-              final taken =
-                  code == 'RIDE_TAKEN' ||
-                  code == 'OFFER_NOT_FOR_YOU' ||
-                  code == 'RIDE_STATE_INVALID';
-              final msg = taken
-                  ? l10n.rideTakenByOther
-                  : code == 'OFFER_EXPIRED'
-                  ? l10n.offerExpired
-                  : actionErrorText(l10n, e);
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(msg)));
-              if (taken || code == 'OFFER_EXPIRED')
-                unawaited(ref.read(pilotOfferProvider.notifier).refresh());
-            }
-            return false;
-          }
-        },
-      );
+        await ref.read(pilotOfferProvider.notifier).refresh();
+        final aid = accepted['id'] as String?;
+        if (aid != null && context.mounted) context.push('/ride/$aid');
+        return true;
+      } catch (e) {
+        if (context.mounted) {
+          final l10n = AppLocalizations.of(context);
+          // Someone else got it / the offer lapsed: say so plainly and drop the stale card.
+          final code = e is AppFailure ? e.code : null;
+          final taken =
+              code == 'RIDE_TAKEN' ||
+              code == 'OFFER_NOT_FOR_YOU' ||
+              code == 'RIDE_STATE_INVALID';
+          final msg = taken
+              ? l10n.rideTakenByOther
+              : code == 'OFFER_EXPIRED'
+              ? l10n.offerExpired
+              : actionErrorText(l10n, e);
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(msg)));
+          if (taken || code == 'OFFER_EXPIRED')
+            unawaited(ref.read(pilotOfferProvider.notifier).refresh());
+        }
+        return false;
+      }
     }
 
     return RequestsHomeView(
       online: online,
       toggling: toggling,
       onToggle: onToggle,
-      onOpenEarnings: onOpenEarnings,
+      onSkipOffer: onSkip,
+      onAcceptOffer: onAccept,
     );
   }
 }

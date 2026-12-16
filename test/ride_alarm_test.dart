@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pilot/core/theme/prila_theme.dart';
-import 'package:pilot/features/home/presentation/incoming_request_view.dart';
+import 'package:pilot/features/home/presentation/offer_countdown_scope.dart';
 import 'package:pilot/features/home/presentation/ride_alert_readiness_banner.dart';
 import 'package:pilot/features/push/ride_alarm_service.dart';
 import 'package:pilot/l10n/app_localizations.dart';

@@ -110,9 +110,14 @@ class PilotRideRepository {
     }
   }
 
-  Future<Map<String, dynamic>> arrived(String id) async {
+  /// [lat]/[lng] let the server check the 150 m pickup geofence; with no fix both are omitted and
+  /// the server falls back to the pilot's last reported location.
+  Future<Map<String, dynamic>> arrived(String id, {double? lat, double? lng}) async {
     try {
-      final res = await _dio.post<Map<String, dynamic>>('/pilot/rides/$id/arrived', data: {});
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/pilot/rides/$id/arrived',
+        data: {if (lat != null && lng != null) ...{'lat': lat, 'lng': lng}},
+      );
       return res.data ?? {};
     } catch (e) {
       throw mapDioError(e);
